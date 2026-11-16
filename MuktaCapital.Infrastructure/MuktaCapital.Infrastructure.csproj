@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Folder Include="BackgroundJobs\" />
+    <Folder Include="Security\" />
+    <Folder Include="Repositories\" />
+    <Folder Include="Persistence\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MuktaCapital.Application\MuktaCapital.Application.csproj" />
+    <ProjectReference Include="..\MuktaCapital.Domain\MuktaCapital.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+@MuktaCapital.API_HostAddress = http://localhost:5121
+
+GET {{MuktaCapital.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

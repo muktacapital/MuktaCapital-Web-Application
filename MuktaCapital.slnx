@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="MuktaCapital.API/MuktaCapital.API.csproj" />
+  <Project Path="MuktaCapital.Application/MuktaCapital.Application.csproj" />
+  <Project Path="MuktaCapital.Brokers/MuktaCapital.Brokers.csproj" />
+  <Project Path="MuktaCapital.Domain/MuktaCapital.Domain.csproj" />
+  <Project Path="MuktaCapital.Engine/MuktaCapital.Engine.csproj" />
+  <Project Path="MuktaCapital.Infrastructure/MuktaCapital.Infrastructure.csproj" />
+  <Project Path="MuktaCapital.Tests/MuktaCapital.Tests.csproj" />
+  <Project Path="MuktaCapital.Worker/MuktaCapital.Worker.csproj" />
+</Solution>

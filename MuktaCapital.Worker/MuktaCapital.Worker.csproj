@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\MuktaCapital.Application\MuktaCapital.Application.csproj" />
+    <ProjectReference Include="..\MuktaCapital.Brokers\MuktaCapital.Brokers.csproj" />
+    <ProjectReference Include="..\MuktaCapital.Engine\MuktaCapital.Engine.csproj" />
+    <ProjectReference Include="..\MuktaCapital.Infrastructure\MuktaCapital.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
