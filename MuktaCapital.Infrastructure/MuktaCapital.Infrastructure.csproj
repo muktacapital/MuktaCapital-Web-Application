@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	
   <ItemGroup>
     <Folder Include="BackgroundJobs\" />
     <Folder Include="Security\" />
@@ -10,5 +11,10 @@
     <ProjectReference Include="..\MuktaCapital.Application\MuktaCapital.Application.csproj" />
     <ProjectReference Include="..\MuktaCapital.Domain\MuktaCapital.Domain.csproj" />
   </ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+	</ItemGroup>
 
 </Project>
