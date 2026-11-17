@@ -1,7 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MuktaCapital.Application.Interfaces.EncryptionService;
+using MuktaCapital.Application.Interfaces.PasswordHasher;
 using MuktaCapital.Infrastructure.Persistence;
+using MuktaCapital.Infrastructure.Security;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,6 +24,8 @@ namespace MuktaCapital.Infrastructure
                     sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
 
             // Repositories aane par:
+            services.AddSingleton<IPasswordHasher, PasswordHasher>();
+            services.AddSingleton<IEncryptionService, AesEncryptionService>();
             // services.AddScoped<IOrderRepository, OrderRepository>();
             // services.AddScoped<IUnitOfWork, UnitOfWork>();
 
