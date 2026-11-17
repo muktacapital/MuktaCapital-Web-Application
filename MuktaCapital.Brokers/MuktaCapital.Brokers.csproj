@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Folder Include="Navia\" />
+    <Folder Include="Common\" />
   </ItemGroup>
 
   <ItemGroup>
