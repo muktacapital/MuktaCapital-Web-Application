@@ -6,6 +6,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" />
 		<PackageReference Include="xunit" />
 		<PackageReference Include="xunit.runner.visualstudio" />
 	</ItemGroup>
@@ -14,11 +15,11 @@
 		<ProjectReference Include="..\MuktaCapital.Application\MuktaCapital.Application.csproj" />
 		<ProjectReference Include="..\MuktaCapital.Domain\MuktaCapital.Domain.csproj" />
 		<ProjectReference Include="..\MuktaCapital.Engine\MuktaCapital.Engine.csproj" />
+		<ProjectReference Include="..\MuktaCapital.Infrastructure\MuktaCapital.Infrastructure.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <Folder Include="IntegrationTests\" />
-	  <Folder Include="UnitTests\" />
 	</ItemGroup>
 
 </Project>
