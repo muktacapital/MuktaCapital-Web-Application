@@ -15,13 +15,13 @@ namespace MuktaCapital.Application.Services.AuthService
             var email = request.Email.Trim().ToLowerInvariant();
 
             if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
-                return Fail("Valid email is required.");
+                return Fail(AuthMessages.InvalidEmail);
 
             if (request.Password.Length < 8)
-                return Fail("Password must be at least 8 characters.");
+                return Fail(AuthMessages.PasswordTooShort);
 
             if (await users.AnyAsync(u => u.Email == email, ct))
-                return Fail("Email is already registered.");
+                return Fail(AuthMessages.EmailAlreadyRegistered);
 
             var user = new tblUser
             {
@@ -44,7 +44,7 @@ namespace MuktaCapital.Application.Services.AuthService
             var user = await users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
             if (user is null || !user.IsActive || !hasher.Verify(request.Password, user.PasswordHash))
-                return Fail("Invalid email or password.");
+                return Fail(AuthMessages.InvalidCredentials);
 
             var response = await IssueTokensAsync(user, replaced: null, ct);
             return new AuthResult(true, null, response);
@@ -53,13 +53,13 @@ namespace MuktaCapital.Application.Services.AuthService
         public async Task<AuthResult> RefreshAsync(RefreshTokenRequest request, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(request.RefreshToken))
-                return Fail("Invalid refresh token.");
+                return Fail(AuthMessages.InvalidRefreshToken);
 
             var hash = tokens.HashToken(request.RefreshToken);
             var stored = await refreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash, ct);
 
             if (stored is null)
-                return Fail("Invalid refresh token.");
+                return Fail(AuthMessages.InvalidRefreshToken);
 
             var now = DateTime.UtcNow;
 
@@ -73,15 +73,15 @@ namespace MuktaCapital.Application.Services.AuthService
                     t.RevokedAtUtc = now;
 
                 await uow.SaveChangesAsync(ct);
-                return Fail("Invalid refresh token.");
+                return Fail(AuthMessages.InvalidRefreshToken);
             }
 
             if (stored.ExpiresAtUtc <= now)
-                return Fail("Refresh token expired. Please login again.");
+                return Fail(AuthMessages.RefreshTokenExpired);
 
             var user = await users.GetByIdAsync(stored.UserId, ct);
             if (user is null || !user.IsActive)
-                return Fail("Invalid refresh token.");
+                return Fail(AuthMessages.InvalidRefreshToken);
 
             var response = await IssueTokensAsync(user, replaced: stored, ct);
             return new AuthResult(true, null, response);

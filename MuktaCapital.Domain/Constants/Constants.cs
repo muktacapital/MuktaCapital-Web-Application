@@ -15,4 +15,13 @@ namespace MuktaCapital.Domain.Constants
         public const string Trader = "Trader";
         public const string Viewer = "Viewer";
     }
+    public static class AuthMessages
+    {
+        public const string InvalidEmail = "Valid email is required.";
+        public const string PasswordTooShort = "Password must be at least 8 characters.";
+        public const string EmailAlreadyRegistered = "Email is already registered.";
+        public const string InvalidCredentials = "Invalid email or password.";
+        public const string InvalidRefreshToken = "Invalid refresh token.";
+        public const string RefreshTokenExpired = "Refresh token expired. Please login again.";
+    }
 }
