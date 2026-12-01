@@ -1,12 +1,10 @@
 ﻿using MuktaCapital.Application.DTOs.AuthDtos;
 using MuktaCapital.Application.Services.AuthService;
+using MuktaCapital.Domain.Constants;
 using MuktaCapital.Domain.Entities;
 using MuktaCapital.Infrastructure.Security;
 using MuktaCapital.Tests.UnitTests.Helpers;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 using Xunit;
 
 namespace MuktaCapital.Tests.UnitTests.Auth
@@ -20,6 +18,7 @@ namespace MuktaCapital.Tests.UnitTests.Auth
         private sealed class Sut
         {
             public FakeRepository<tblUser> Users { get; } = new();
+            public FakeRepository<tblRole> Roles { get; } = new();
             public FakeRepository<tblRefreshToken> RefreshTokens { get; } = new();
             public FakeUnitOfWork Uow { get; } = new();
             public FakePasswordHasher Hasher { get; } = new();
@@ -36,9 +35,11 @@ namespace MuktaCapital.Tests.UnitTests.Auth
                     ["Jwt:ExpiryMinutes"] = "15",
                     ["Jwt:RefreshTokenExpiryDays"] = "7"
                 });
-
+                Roles.Items.Add(new tblRole { Id = RoleIds.Admin, Name = RoleNames.Admin });
+                Roles.Items.Add(new tblRole { Id = RoleIds.Trader, Name = RoleNames.Trader });
+                Roles.Items.Add(new tblRole { Id = RoleIds.Viewer, Name = RoleNames.Viewer });
                 Tokens = new JwtTokenService(config);
-                Auth = new AuthService(Users, RefreshTokens, Uow, Hasher, Tokens);
+                Auth = new AuthService(Users, RefreshTokens, Roles,Uow,Hasher, Tokens);
             }
 
             public async Task<AuthResponse> RegisterOkAsync(string email = Email, string password = Password)

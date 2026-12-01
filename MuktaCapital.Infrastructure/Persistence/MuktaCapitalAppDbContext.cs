@@ -1,8 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MuktaCapital.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MuktaCapital.Infrastructure.Persistence
 {
@@ -12,6 +9,7 @@ namespace MuktaCapital.Infrastructure.Persistence
             : base(options) { }
 
         public DbSet<tblUser> Users => Set<tblUser>();
+        public DbSet<tblRole> Roles => Set<tblRole>();
         public DbSet<tblRefreshToken> RefreshTokens => Set<tblRefreshToken>();
         public DbSet<tblExceptionLog> ExceptionLogs => Set<tblExceptionLog>();
 

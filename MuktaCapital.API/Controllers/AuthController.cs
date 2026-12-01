@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MuktaCapital.Application.Interfaces;
 using System.Security.Claims;
@@ -48,7 +47,8 @@ namespace MuktaCapital.API.Controllers
         public IActionResult Me() => Ok(new
         {
             id = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            name = User.FindFirstValue(ClaimTypes.Name)
+            name = User.FindFirstValue(ClaimTypes.Name),
+            role = User.FindFirstValue(ClaimTypes.Role)
         });
     }
 }

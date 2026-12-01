@@ -31,14 +31,15 @@ namespace MuktaCapital.Infrastructure.Security
             RefreshTokenLifetime = TimeSpan.FromDays(days);
         }
 
-        public AccessTokenResult CreateAccessToken(tblUser user)
+        public AccessTokenResult CreateAccessToken(tblUser user, string roleName)
         {
             var claims = new[]
             {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName)
+            new Claim(ClaimTypes.Name, user.FullName),
+            new Claim(ClaimTypes.Role, roleName)
         };
 
             var creds = new SigningCredentials(
@@ -49,7 +50,7 @@ namespace MuktaCapital.Infrastructure.Security
 
             var token = new JwtSecurityToken(_issuer, _audience, claims, expires: expires, signingCredentials: creds);
 
-            return new AccessTokenResult(new JwtSecurityTokenHandler().WriteToken(token), expires);
+            return new AccessTokenResult(new JwtSecurityTokenHandler().WriteToken(token), roleName, expires);
         }
 
         public string GenerateRefreshToken() =>

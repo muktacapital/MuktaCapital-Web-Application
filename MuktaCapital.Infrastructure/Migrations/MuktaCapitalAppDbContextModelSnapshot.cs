@@ -136,6 +136,54 @@ namespace MuktaCapital.Infrastructure.Migrations
                     b.ToTable("tblRefreshToken", (string)null);
                 });
 
+            modelBuilder.Entity("MuktaCapital.Domain.Entities.tblRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("tblRole", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("9d2f6a1e-3c4b-4f8a-8b1d-5e7a2c9f0a01"),
+                            Description = "Full access",
+                            IsActive = true,
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = new Guid("9d2f6a1e-3c4b-4f8a-8b1d-5e7a2c9f0a02"),
+                            Description = "Can create strategies and place orders",
+                            IsActive = true,
+                            Name = "Trader"
+                        },
+                        new
+                        {
+                            Id = new Guid("9d2f6a1e-3c4b-4f8a-8b1d-5e7a2c9f0a03"),
+                            Description = "Read-only access",
+                            IsActive = true,
+                            Name = "Viewer"
+                        });
+                });
+
             modelBuilder.Entity("MuktaCapital.Domain.Entities.tblUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,10 +211,17 @@ namespace MuktaCapital.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<Guid>("RoleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValue(new Guid("9d2f6a1e-3c4b-4f8a-8b1d-5e7a2c9f0a03"));
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("RoleId");
 
                     b.ToTable("tblUser", (string)null);
                 });
@@ -178,6 +233,22 @@ namespace MuktaCapital.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MuktaCapital.Domain.Entities.tblUser", b =>
+                {
+                    b.HasOne("MuktaCapital.Domain.Entities.tblRole", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("MuktaCapital.Domain.Entities.tblRole", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

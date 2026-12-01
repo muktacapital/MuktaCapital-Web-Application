@@ -2,19 +2,13 @@
 using MuktaCapital.Application.Interfaces;
 using MuktaCapital.Application.Interfaces.IUnitOfWork;
 using MuktaCapital.Application.Interfaces.PasswordHasher;
+using MuktaCapital.Domain.Constants;
 using MuktaCapital.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MuktaCapital.Application.Services.AuthService
 {
-    public class AuthService(
-     IRepository<tblUser> users,
-     IRepository<tblRefreshToken> refreshTokens,
-     IUnitOfWork uow,
-     IPasswordHasher hasher,
-     IJwtTokenService tokens) : IAuthService
+    public class AuthService(  IRepository<tblUser> users,  IRepository<tblRefreshToken> refreshTokens, IRepository<tblRole> roles,
+     IUnitOfWork uow, IPasswordHasher hasher, IJwtTokenService tokens) : IAuthService
     {
         public async Task<AuthResult> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
         {
@@ -32,8 +26,10 @@ namespace MuktaCapital.Application.Services.AuthService
             var user = new tblUser
             {
                 Email = email,
+                CreatedAtUtc = DateTime.UtcNow, 
                 FullName = request.FullName.Trim(),
-                PasswordHash = hasher.Hash(request.Password)
+                PasswordHash = hasher.Hash(request.Password),
+                RoleId = RoleIds.Viewer
             };
 
             await users.AddAsync(user, ct);
@@ -110,13 +106,13 @@ namespace MuktaCapital.Application.Services.AuthService
         // Access + refresh token banata hai, refresh token DB mein save karta hai.
         // 'replaced' diya ho to purana token revoke hota hai (rotation), sab ek hi SaveChanges mein.
         private async Task<AuthResponse> IssueTokensAsync(tblUser user, tblRefreshToken? replaced, CancellationToken ct)
-        {
-            var access = tokens.CreateAccessToken(user);
-
+        {      
             var rawRefresh = tokens.GenerateRefreshToken();
             var newHash = tokens.HashToken(rawRefresh);
             var expires = DateTime.UtcNow.Add(tokens.RefreshTokenLifetime);
-
+            var role = await roles.FirstOrDefaultAsync(r => r.Id == user.RoleId, ct)
+                       ?? throw new InvalidOperationException($"Role {user.RoleId} not found.");
+            var access = tokens.CreateAccessToken(user, role.Name);
             await refreshTokens.AddAsync(new tblRefreshToken
             {
                 UserId = user.Id,
@@ -132,7 +128,8 @@ namespace MuktaCapital.Application.Services.AuthService
 
             await uow.SaveChangesAsync(ct);
 
-            return new AuthResponse(access.Token, access.ExpiresAtUtc, rawRefresh, expires);
+            return new AuthResponse( access.Token, access.ExpiresAtUtc, rawRefresh, expires,
+                new UserInfo(user.Id, user.FullName, user.Email, role.Id, role.Name));
         }
 
         private static AuthResult Fail(string error) => new(false, error, null);

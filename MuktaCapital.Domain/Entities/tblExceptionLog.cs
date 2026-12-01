@@ -7,7 +7,7 @@ namespace MuktaCapital.Domain.Entities
     public class tblExceptionLog
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAtUtc { get; set; } 
         public string? CorrelationId { get; set; }
         public string ExceptionType { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;

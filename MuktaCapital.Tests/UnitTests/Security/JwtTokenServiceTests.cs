@@ -2,11 +2,8 @@
 using MuktaCapital.Domain.Entities;
 using MuktaCapital.Infrastructure.Security;
 using MuktaCapital.Tests.UnitTests.Helpers;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using Xunit;
 
 namespace MuktaCapital.Tests.UnitTests.Security
@@ -72,7 +69,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
             var user = CreateUser();
 
             var before = DateTime.UtcNow;
-            var result = service.CreateAccessToken(user);
+            var result = service.CreateAccessToken(user, "Viewer");
             var after = DateTime.UtcNow;
 
             var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token);
@@ -99,7 +96,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
             var service = CreateService(_key);
             var user = CreateUser();
 
-            var result = service.CreateAccessToken(user);
+            var result = service.CreateAccessToken(user, "Viewer");
             var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Token);
 
             Assert.Equal(user.Id.ToString(), jwt.Subject);
@@ -114,7 +111,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
             var service = CreateService(_key);
             var user = CreateUser();
 
-            var result = service.CreateAccessToken(user);
+            var result = service.CreateAccessToken(user, "Viewer");
 
             var principal = new JwtSecurityTokenHandler()
                 .ValidateToken(result.Token, ValidationParameters(_key), out var validatedToken);
@@ -130,7 +127,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
             var service = CreateService(_key, expiryMinutes: "30");
 
             var before = DateTime.UtcNow;
-            var result = service.CreateAccessToken(CreateUser());
+            var result = service.CreateAccessToken(CreateUser(), "Viewer");
             var after = DateTime.UtcNow;
 
             Assert.InRange(result.ExpiresAtUtc, before.AddMinutes(30), after.AddMinutes(30));
@@ -144,7 +141,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
         public void CreateAccessToken_ValidatedWithDifferentKey_Fails()
         {
             var service = CreateService(_key);
-            var result = service.CreateAccessToken(CreateUser());
+            var result = service.CreateAccessToken(CreateUser(), "Viewer");
             var otherKey = TestConfig.RandomBase64Key(64);
 
             Assert.ThrowsAny<SecurityTokenException>(() =>
@@ -155,7 +152,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
         public void CreateAccessToken_ValidatedWithWrongIssuer_Fails()
         {
             var service = CreateService(_key);
-            var result = service.CreateAccessToken(CreateUser());
+            var result = service.CreateAccessToken(CreateUser(), "Viewer");
 
             Assert.ThrowsAny<SecurityTokenException>(() =>
                 new JwtSecurityTokenHandler().ValidateToken(
@@ -166,7 +163,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
         public void CreateAccessToken_ValidatedWithWrongAudience_Fails()
         {
             var service = CreateService(_key);
-            var result = service.CreateAccessToken(CreateUser());
+            var result = service.CreateAccessToken(CreateUser(), "Viewer");
 
             Assert.ThrowsAny<SecurityTokenException>(() =>
                 new JwtSecurityTokenHandler().ValidateToken(
@@ -178,7 +175,7 @@ namespace MuktaCapital.Tests.UnitTests.Security
         {
             // Negative expiry = token is already expired when created
             var service = CreateService(_key, expiryMinutes: "-5");
-            var result = service.CreateAccessToken(CreateUser());
+            var result = service.CreateAccessToken(CreateUser(), "Viewer");
 
             Assert.Throws<SecurityTokenExpiredException>(() =>
                 new JwtSecurityTokenHandler().ValidateToken(result.Token, ValidationParameters(_key), out _));
@@ -188,10 +185,10 @@ namespace MuktaCapital.Tests.UnitTests.Security
         public void CreateAccessToken_TamperedPayload_FailsValidation()
         {
             var service = CreateService(_key);
-            var token = service.CreateAccessToken(CreateUser()).Token;
+            var token = service.CreateAccessToken(CreateUser(), "Viewer").Token;
 
             // Swap the payload part with the payload of a token for another user
-            var other = service.CreateAccessToken(new tblUser { Email = "evil@example.com", FullName = "Evil" }).Token;
+            var other = service.CreateAccessToken(new tblUser { Email = "evil@example.com", FullName = "Evil" }, "Viewer").Token;
             var parts = token.Split('.');
             var otherParts = other.Split('.');
             var forged = $"{parts[0]}.{otherParts[1]}.{parts[2]}";

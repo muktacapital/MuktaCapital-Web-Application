@@ -14,6 +14,7 @@ namespace MuktaCapital.Application
         {
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IExceptionLogService, ExceptionLogService>();
+            services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
             // Jab services banao, yahan register karo:
             // services.AddScoped<IOrderService, OrderService>();
             // services.AddScoped<IStrategyService, StrategyService>();

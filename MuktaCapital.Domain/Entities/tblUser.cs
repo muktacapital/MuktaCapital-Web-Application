@@ -8,6 +8,8 @@ namespace MuktaCapital.Domain.Entities
         public string FullName { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
-        public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+        public Guid RoleId { get; set; }
+        public tblRole? Role { get; set; }
+        public DateTime CreatedAtUtc { get; set; }
     }
 }
