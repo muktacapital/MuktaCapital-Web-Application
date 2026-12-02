@@ -7,8 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Navia\" />
-    <Folder Include="Common\" />
+    <Folder Include="IIFL\" />
   </ItemGroup>
 
   <ItemGroup>
