@@ -1,8 +1,6 @@
-﻿using MuktaCapital.Domain.ValueObjects;
+﻿using MuktaCapital.Domain.Constants;
+using MuktaCapital.Domain.ValueObjects;
 using MuktaCapital.Engine.Indicators;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using static MuktaCapital.Domain.Enums.Enums;
 
 namespace MuktaCapital.Engine.Strategies
@@ -13,22 +11,43 @@ namespace MuktaCapital.Engine.Strategies
     {
         private readonly int _fastPeriod;
         private readonly int _slowPeriod;
-
-        public EmaCrossoverStrategy(int fastPeriod = 9, int slowPeriod = 21)
+        /// <summary>
+        /// Initializes the EMA Crossover strategy with the specified fast and slow
+        /// EMA periods. Uses default periods when no values are provided and validates
+        /// that both periods are greater than zero and the fast period is smaller
+        /// than the slow period.
+        /// </summary>
+        public EmaCrossoverStrategy(int fastPeriod = StrategyMessages.DefaultFastEmaPeriod,int slowPeriod = StrategyMessages.DefaultSlowEmaPeriod)
         {
             if (fastPeriod <= 0 || slowPeriod <= 0)
-                throw new ArgumentOutOfRangeException(nameof(fastPeriod), "Periods must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(fastPeriod), StrategyMessages.PeriodsMustBeGreaterThanZero);
             if (fastPeriod >= slowPeriod)
-                throw new ArgumentException("Fast period must be smaller than slow period.", nameof(fastPeriod));
-
+                throw new ArgumentException(StrategyMessages.FastPeriodMustBeSmaller, nameof(fastPeriod));
             _fastPeriod = fastPeriod;
             _slowPeriod = slowPeriod;
         }
+        /// <summary>
+        /// Gets the strategy name containing the configured fast and slow EMA periods
+        /// to uniquely identify the EMA Crossover strategy configuration.
+        /// </summary>
+        public string Name => $"{StrategyMessages.EmaCrossoverNamePrefix}_{_fastPeriod}_{_slowPeriod}";
 
-        public string Name => $"EMA_CROSSOVER_{_fastPeriod}_{_slowPeriod}";
-
+        /// <summary>
+        /// Gets the minimum number of historical candles required to generate
+        /// valid EMA crossover signals. The minimum requirement is calculated
+        /// as one greater than the configured slow EMA period.
+        /// </summary>
         public int MinimumCandles => _slowPeriod + 1;
 
+        /// <summary>
+        /// Generates trading signals by analyzing fast and slow EMA crossovers
+        /// calculated from historical candle closing prices. Generates a Buy signal
+        /// when the fast EMA crosses above the slow EMA and a Sell signal when it
+        /// crosses below. Returns Hold signals when insufficient historical data
+        /// is available or no crossover condition is detected.
+        /// </summary>
+        /// <param name="candles">The historical candle data used to calculate EMA values and generate trading signals.</param>
+        /// <returns>An array of trading signals corresponding to each input candle.</returns>
         public SignalType[] GenerateSignals(IReadOnlyList<Candle> candles)
         {
             var signals = new SignalType[candles.Count]; // default = Hold

@@ -1,8 +1,5 @@
 ﻿using MuktaCapital.Application.Common;
 using MuktaCapital.Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MuktaCapital.Application.Services
 {

@@ -6,12 +6,16 @@ using static MuktaCapital.Domain.Enums.Enums;
 namespace MuktaCapital.Engine.Backtesting
 {
     /// <summary>
-    /// Simple long-only backtest: ek time par ek position, fixed quantity.
-    /// Candle i par aaya signal candle i+1 ke Open par execute hota hai (look-ahead bias se bachne ke liye).
-    /// Aakhir mein position khuli ho to aakhri candle ke Close par band hoti hai.
+    ///Author: Raviraj Bhosale Date: 2026-12-02
     /// </summary>
     public class BacktestEngine
     {
+        /// <summary>
+        /// Calculates the execution price after applying the specified slippage.
+        /// Increases the price for buy orders and decreases it for sell orders
+        /// based on the configured slippage in basis points (BPS).
+        /// Returns the original price when slippage is zero.
+        /// </summary>
         public BacktestResult Run( IStrategy strategy, string symbol, IReadOnlyList<Candle> candles, BacktestOptions? options = null)
         {
             options ??= new BacktestOptions();
@@ -90,7 +94,11 @@ namespace MuktaCapital.Engine.Backtesting
                 Math.Round(maxDrawdown, 2),
                 trades);
         }
-
+        /// <summary>
+        /// Creates a backtest trade record using the specified entry and exit details.
+        /// Calculates the trade's profit or loss after accounting for quantity and
+        /// commissions, and returns a BacktestTrade with rounded prices and P&L values.
+        /// </summary>
         private static BacktestTrade CreateTrade(
             DateTime entryTime, decimal entryPrice, DateTime exitTime, decimal exitPrice, BacktestOptions options)
         {
@@ -99,7 +107,12 @@ namespace MuktaCapital.Engine.Backtesting
                 entryTime, Math.Round(entryPrice, 4), exitTime, Math.Round(exitPrice, 4),
                 options.Quantity, Math.Round(pnl, 2));
         }
-
+        /// <summary>
+        /// Calculates the execution price after applying the specified slippage.
+        /// Increases the price for buy orders and decreases it for sell orders
+        /// based on the configured slippage in basis points (BPS).
+        /// Returns the original price when slippage is zero.
+        /// </summary>
         private static decimal Slipped(decimal price, bool isBuy, decimal bps)
         {
             if (bps == 0) return price;

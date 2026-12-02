@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="IIFL\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\MuktaCapital.Application\MuktaCapital.Application.csproj" />
     <ProjectReference Include="..\MuktaCapital.Domain\MuktaCapital.Domain.csproj" />
   </ItemGroup>

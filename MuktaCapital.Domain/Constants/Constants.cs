@@ -24,4 +24,28 @@ namespace MuktaCapital.Domain.Constants
         public const string InvalidRefreshToken = "Invalid refresh token.";
         public const string RefreshTokenExpired = "Refresh token expired. Please login again.";
     }
+    public static class RiskMessages
+    {
+        public const string AllRiskLimitsMustBeGreaterThanZero = "All risk limits must be greater than zero.";
+        public const string QuantityMustBeGreaterThanZero = "Quantity must be greater than zero.";
+        public const string PriceMustBeGreaterThanZero = "Price must be greater than zero.";
+        public const string KillSwitchActive = "Kill switch is active. New positions are blocked.";
+        public const string DailyLossLimitReached = "Daily loss limit of {0:0.##} is reached. New positions are blocked.";
+        public const string OpenPositionsLimitReached = "Open positions limit of {0} is reached.";
+        public const string QuantityAboveLimit = "Quantity {0} is above the limit of {1}.";
+        public const string OrderValueAboveLimit = "Order value {0:0.##} is above the limit of {1:0.##}.";
+
+    }
+    public static class IndicatorEngineMessage
+    {
+        public const string Period = "Period must be greater than zero.";
+    }
+    public static class StrategyMessages
+    {
+        public const string PeriodsMustBeGreaterThanZero = "Periods must be greater than zero.";
+        public const string FastPeriodMustBeSmaller = "Fast period must be smaller than slow period.";
+        public const string EmaCrossoverNamePrefix = "EMA_CROSSOVER";
+        public const int DefaultFastEmaPeriod = 9;
+        public const int DefaultSlowEmaPeriod = 21;
+    }
 }

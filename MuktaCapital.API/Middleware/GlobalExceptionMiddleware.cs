@@ -6,8 +6,20 @@ using System.Text;
 
 namespace MuktaCapital.API.Middleware
 {
+    /// <summary> Author: Raviraj Bhosale Date: 2026-12-01 
+    /// </summary>
+
     public class GlobalExceptionMiddleware( RequestDelegate next, IServiceScopeFactory scopeFactory, ILogger<GlobalExceptionMiddleware> logger, IHostEnvironment env)
     {
+        /// <summary>
+        /// Handles exceptions occurring during HTTP request processing.
+        /// Handles client-request cancellation separately and maps
+        /// unhandled exceptions to appropriate HTTP status codes.
+        /// Saves exception details and returns a ProblemDetails response
+        /// containing the error ID and correlation ID.
+        /// </summary>
+        /// <param name="context">The current HTTP context.</param>
+        /// <returns>A task representing the asynchronous middleware operation.</returns>
         public async Task InvokeAsync(HttpContext context)
         {
             try
@@ -43,6 +55,17 @@ namespace MuktaCapital.API.Middleware
                 await context.Response.WriteAsJsonAsync(problem);
             }
         }
+
+        /// <summary>
+        /// Saves exception details and request information to the
+        /// exception log database using a separate dependency injection scope.
+        /// If logging fails, writes the exception details to the application
+        /// logger without interrupting the request pipeline.
+        /// </summary>
+        /// <param name="context">The current HTTP context containing request and user information.</param>
+        /// <param name="ex">The exception to be logged.</param>
+        /// <param name="statusCode">The HTTP status code associated with the exception.</param>
+        /// <returns>The exception log ID if saved successfully; otherwise, null.</returns>
 
         private async Task<Guid?> SaveAsync(HttpContext context, Exception ex, int statusCode)
         {
@@ -84,6 +107,14 @@ namespace MuktaCapital.API.Middleware
             }
         }
 
+        /// <summary>
+        /// Maps an exception type to the appropriate HTTP status code.
+        /// Returns 401 for unauthorized access, 404 for missing resources,
+        /// 400 for invalid arguments or operations, and 500 for unexpected errors.
+        /// </summary>
+        /// <param name="ex">The exception whose status code is to be determined.</param>
+        /// <returns>The HTTP status code corresponding to the exception.</returns>
+
         private static int MapStatusCode(Exception ex) => ex switch
         {
             UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
@@ -93,10 +124,27 @@ namespace MuktaCapital.API.Middleware
             _ => StatusCodes.Status500InternalServerError
         };
 
+        /// <summary>
+        /// Retrieves the correlation ID from the response header,
+        /// request header, or HTTP trace identifier.
+        /// Used to track and correlate requests with their exception logs.
+        /// </summary>
+        /// <param name="context">The current HTTP context.</param>
+        /// <returns>The correlation ID associated with the request.</returns>
+
         private static string GetCorrelationId(HttpContext context) =>
             context.Response.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? context.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? context.TraceIdentifier;
+
+
+        /// <summary>
+        /// Builds a detailed string containing the inner exception chain,
+        /// including exception type, message, and stack trace.
+        /// Traverses up to ten inner exceptions.
+        /// </summary>
+        /// <param name="ex">The original exception.</param>
+        /// <returns>The formatted inner exception details, or null if no inner exception exists.</returns>
 
         private static string? BuildInnerChain(Exception ex)
         {
@@ -118,9 +166,24 @@ namespace MuktaCapital.API.Middleware
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Truncates a string to the specified maximum length.
+        /// Returns the original value if it is null or already within the limit.
+        /// </summary>
+        /// <param name="value">The string value to truncate.</param>
+        /// <param name="max">The maximum allowed string length.</param>
+        /// <returns>The truncated string or the original value.</returns>
+
         private static string? Truncate(string? value, int max) =>
             value is null || value.Length <= max ? value : value[..max];
     }
+
+    /// <summary>
+    /// Registers the global exception handling middleware
+    /// in the ASP.NET Core request pipeline.
+    /// </summary>
+    /// <param name="app">The application builder used to configure the request pipeline.</param>
+    /// <returns>The application builder for chaining middleware registrations.</returns>
 
     public static class GlobalExceptionMiddlewareExtensions
     {
