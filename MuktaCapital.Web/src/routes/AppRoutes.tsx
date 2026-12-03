@@ -3,8 +3,9 @@ import DashboardPage from '../features/dashboard/pages/DashboardPage';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
 import UnauthorizedPage from '../features/auth/pages/UnauthorizedPage';
-import { ROLES } from '../lib/roles';
+
 import ProtectedRoute from './ProtectedRoute';
+import { ROLES } from '../lib/roles';
 
 export default function AppRoutes() {
   return (
