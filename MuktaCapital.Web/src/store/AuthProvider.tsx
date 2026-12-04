@@ -6,6 +6,7 @@ import {
   type UserInfo,
 } from '../api/axiosClient';
 import { logoutUser } from '../features/auth/api/authApi';
+import { isRoleAllowed } from '../lib/roles';
 import { AuthContext, type AuthContextValue } from './AuthContext';
 
 interface AuthProviderProps {
@@ -42,12 +43,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(null);
   }, []);
 
+  // hasRole('Trader') = Trader ke liye true, aur Admin ke liye bhi (Admin ko sab ka access hai)
   const hasRole = useCallback(
     (...roles: string[]) => {
       if (!user) return false;
       if (roles.length === 0) return true;
-      const current = user.role.toLowerCase();
-      return roles.some((role) => role.toLowerCase() === current);
+      return isRoleAllowed(user.role, roles);
     },
     [user],
   );

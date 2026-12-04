@@ -1,11 +1,10 @@
-
-import { Link, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, ShoppingCart, ShieldCheck, LogOut } from 'lucide-react';
-import { ROLES } from '../../../lib/roles';
+import { LogOut, TrendingUp, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../store/useAuth';
 
+// Sirf un roles ke liye jinka apna layout nahi hai (jaise Viewer)
 export default function DashboardPage() {
-  const { user, logout, hasRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -14,102 +13,47 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6 md:p-10">
-      <div className="mx-auto max-w-5xl">
-
-        {/* Header */}
-        <div className="mb-8 flex items-center justify-between rounded-xl bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-600 p-3 text-white">
-              <LayoutDashboard size={24} />
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <TrendingUp className="size-5" aria-hidden="true" />
             </div>
-            <h1 className="text-xl font-bold text-gray-800">
-              Dashboard
-            </h1>
+            <span className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              MuktaCapital
+            </span>
           </div>
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600"
-          >
-            <LogOut size={18} />
-            Logout
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 text-sm text-slate-700 sm:flex dark:text-slate-300">
+              <User className="size-4" aria-hidden="true" />
+              <span>{user?.fullName}</span>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                {user?.role}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Logout
+            </button>
+          </div>
         </div>
+      </header>
 
-        {/* Welcome */}
-        <div className="mb-8 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 p-7 text-white shadow-md">
-          <h2 className="text-2xl font-bold">
-            Welcome, {user?.fullName}
-          </h2>
-          <p className="mt-2 text-blue-100">
-            Your role: {user?.role}
-          </p>
-        </div>
-
-        {/* Navigation */}
-        <div>
-          <h2 className="mb-5 text-lg font-bold text-gray-800">
-            Quick Access
-          </h2>
-
-          <nav className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-            {hasRole(ROLES.Admin, ROLES.Trader) && (
-              <Link
-                to="/strategies"
-                className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="mb-4 inline-flex rounded-lg bg-blue-100 p-3 text-blue-600">
-                  <TrendingUp size={25} />
-                </div>
-                <h3 className="text-lg font-bold text-gray-800">
-                  Strategies
-                </h3>
-                <p className="mt-2 text-sm text-gray-500">
-                  View and manage your trading strategies.
-                </p>
-              </Link>
-            )}
-
-            {hasRole(ROLES.Admin, ROLES.Trader) && (
-              <Link
-                to="/orders"
-                className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="mb-4 inline-flex rounded-lg bg-green-100 p-3 text-green-600">
-                  <ShoppingCart size={25} />
-                </div>
-                <h3 className="text-lg font-bold text-gray-800">
-                  Orders
-                </h3>
-                <p className="mt-2 text-sm text-gray-500">
-                  View and manage your orders.
-                </p>
-              </Link>
-            )}
-
-            {hasRole(ROLES.Admin) && (
-              <Link
-                to="/admin"
-                className="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="mb-4 inline-flex rounded-lg bg-purple-100 p-3 text-purple-600">
-                  <ShieldCheck size={25} />
-                </div>
-                <h3 className="text-lg font-bold text-gray-800">
-                  Admin
-                </h3>
-                <p className="mt-2 text-sm text-gray-500">
-                  Access administration features.
-                </p>
-              </Link>
-            )}
-
-          </nav>
-        </div>
-
-      </div>
+      <main className="mx-auto max-w-6xl px-4 py-8">
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          Welcome, {user?.fullName}
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Signed in as {user?.role}. You have read-only access for now.
+        </p>
+      </main>
     </div>
   );
 }

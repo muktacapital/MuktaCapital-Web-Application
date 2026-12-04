@@ -1,20 +1,28 @@
+import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../store/useAuth';
+import AuthLayout from '../../../components/layout/AuthLayout';
 
 export default function UnauthorizedPage() {
   const { user } = useAuth();
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <h1 className="auth-title">Access denied</h1>
-        <p className="auth-subtitle">
-          {user
-            ? `Your role (${user.role}) does not have permission to open this page.`
-            : 'You do not have permission to open this page.'}
-        </p>
-        <Link to="/dashboard">Back to dashboard</Link>
+    <AuthLayout  title="Access denied"subtitle={
+        user
+          ? `Your role (${user.role}) does not have permission to open this page.`
+          : 'You do not have permission to open this page.'
+      }
+    >
+      <div className="flex flex-col items-start gap-4">
+        <ShieldAlert className="size-10 text-red-500" aria-hidden="true" />
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Back to dashboard
+        </Link>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

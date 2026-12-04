@@ -1,11 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import DashboardPage from '../features/dashboard/pages/DashboardPage';
+import PlaceholderPage from '../components/common/PlaceholderPage';
+import RoleLayout from '../components/layout/RoleLayout';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
 import UnauthorizedPage from '../features/auth/pages/UnauthorizedPage';
-
-import ProtectedRoute from './ProtectedRoute';
 import { ROLES } from '../lib/roles';
+import ProtectedRoute from './ProtectedRoute';
+import RoleHome from './RoleHome';
 
 export default function AppRoutes() {
   return (
@@ -15,20 +16,52 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-      {/* Sirf login chahiye, koi bhi role chalega */}
+      {/* Login zaroori */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
-      </Route>
+        {/* /dashboard par aane wale ko uske role ke ghar bhej deta hai */}
+        <Route path="/dashboard" element={<RoleHome />} />
 
-      {/* Admin ya Trader */}
-      <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin, ROLES.Trader]} />}>
-        <Route path="/strategies" element={<h1>Strategies (Admin / Trader)</h1>} />
-        <Route path="/orders" element={<h1>Orders (Admin / Trader)</h1>} />
-      </Route>
+        {/* Sidebar layout, user ke role se chunta hai. Admin ke liye har page khula hai. */}
+        <Route element={<RoleLayout />}>
+          {/* Admin (aur sirf Admin) */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
+            <Route path="/admin">
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<PlaceholderPage title="Admin Dashboard" />} />
+              <Route path="users" element={<PlaceholderPage title="Users" />} />
+              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
+              <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
+              <Route path="orders" element={<PlaceholderPage title="Orders" />} />
+              <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
+              <Route path="risk" element={<PlaceholderPage title="Risk Controls" />} />
+              <Route path="logs" element={<PlaceholderPage title="Error Logs" />} />
+            </Route>
+          </Route>
 
-      {/* Sirf Admin */}
-      <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
-        <Route path="/admin" element={<h1>Admin only</h1>} />
+          {/* Trader (Admin bhi khol sakta hai) */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.Trader]} />}>
+            <Route path="/trader">
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<PlaceholderPage title="Trader Dashboard" />} />
+              <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
+              <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
+              <Route path="orders" element={<PlaceholderPage title="Orders" />} />
+              <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
+              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
+            </Route>
+          </Route>
+
+          {/* Viewer (Admin bhi khol sakta hai) */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.Viewer]} />}>
+            <Route path="/viewer">
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<PlaceholderPage title="Viewer Dashboard" />} />
+              <Route path="strategies" element={<PlaceholderPage title="Strategies (read-only)" />} />
+              <Route path="orders" element={<PlaceholderPage title="Orders (read-only)" />} />
+              <Route path="portfolio" element={<PlaceholderPage title="Portfolio (read-only)" />} />
+            </Route>
+          </Route>
+        </Route>
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
