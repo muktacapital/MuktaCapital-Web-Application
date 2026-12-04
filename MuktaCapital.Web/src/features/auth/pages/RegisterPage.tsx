@@ -7,8 +7,8 @@ import { z } from 'zod';
 import { useAuth } from '../../../store/useAuth';
 import { registerUser } from '../api/authApi';
 import AuthLayout from '../../../components/layout/AuthLayout';
-import FormField from '../../../components/FormField';
-import SubmitButton from '../../../components/SubmitButton';
+import FormField from '../../../components/ui/FormField';
+import SubmitButton from '../../../components/ui/SubmitButton';
 
 const registerSchema = z
   .object({

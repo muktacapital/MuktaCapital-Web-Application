@@ -1,15 +1,4 @@
-import {
-  Bug,
-  FlaskConical,
-  Landmark,
-  LayoutDashboard,
-  ListChecks,
-  ShieldAlert,
-  TrendingUp,
-  Users,
-  Wallet,
-  type LucideIcon,
-} from 'lucide-react';
+import { Bug, FlaskConical, Landmark, LayoutDashboard, ListChecks, ShieldAlert, TrendingUp, Users, Wallet, type LucideIcon,} from 'lucide-react';
 
 export interface MenuItem {
   to: string;

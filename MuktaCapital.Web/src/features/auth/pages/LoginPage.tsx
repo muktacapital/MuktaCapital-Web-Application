@@ -5,8 +5,8 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { useAuth } from '../../../store/useAuth';
 import { loginUser } from '../api/authApi';
-import FormField from '../../../components/FormField';
-import SubmitButton from '../../../components/SubmitButton';
+import FormField from '../../../components/ui/FormField';
+import SubmitButton from '../../../components/ui/SubmitButton';
 import AuthLayout from '../../../components/layout/AuthLayout';
 
 const loginSchema = z.object({
@@ -32,11 +32,7 @@ export default function LoginPage() {
   // ProtectedRoute ne jis page se bheja tha, login ke baad wahin wapas
   const redirectTo = (location.state as LocationState | null)?.from?.pathname ?? '/dashboard';
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
+  const {register,handleSubmit,formState: { errors, isSubmitting },} = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });

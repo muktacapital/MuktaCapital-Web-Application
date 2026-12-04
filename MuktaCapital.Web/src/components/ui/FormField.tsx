@@ -8,16 +8,10 @@ interface FormFieldProps extends ComponentProps<'input'> {
 }
 
 // React 19 mein ref normal prop hai, isliye react-hook-form ka register() seedha spread ho jata hai
-export default function FormField({
-  label,
-  icon: Icon,
-  error,
-  id,
-  type = 'text',
-  ...inputProps
+export default function FormField({label,icon: Icon,error, id, type = 'text',...inputProps
 }: FormFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
-
+  
   const isPassword = type === 'password';
   const inputType = isPassword && showPassword ? 'text' : type;
   const inputId = id ?? inputProps.name;
