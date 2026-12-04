@@ -161,10 +161,7 @@ const setAuthorizationHeader = (
 // ERROR MESSAGE: har error ke liye user ko dikhne layak text
 // ======================================================
 
-const getMessageForStatus = (
-  status: number,
-  data: ApiErrorResponse | undefined,
-): string => {
+const getMessageForStatus = ( status: number, data: ApiErrorResponse | undefined,): string => {
   switch (status) {
     case 400:
       return data?.title || 'Invalid request. Please check your input.';
@@ -203,10 +200,7 @@ const getMessageForStatus = (
   }
 };
 
-export const getApiErrorMessage = (
-  error: unknown,
-  fallback = 'Something went wrong. Please try again.',
-): string => {
+export const getApiErrorMessage = ( error: unknown, fallback = 'Something went wrong. Please try again.',): string => {
   if (!axios.isAxiosError<ApiErrorResponse>(error)) {
     return fallback;
   }
@@ -221,10 +215,7 @@ export const getApiErrorMessage = (
 
   const status = error.response.status;
   const raw: unknown = error.response.data;
-  const data =
-    typeof raw === 'object' && raw !== null
-      ? (raw as ApiErrorResponse)
-      : undefined;
+  const data =typeof raw === 'object' && raw !== null ? (raw as ApiErrorResponse) : undefined;
 
   // 2) Backend ne khud message diya ({ error } ya validation errors)
   if (data?.error) return data.error;
