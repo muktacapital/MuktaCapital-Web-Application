@@ -1,5 +1,6 @@
 import axios, { type AxiosError,type AxiosResponse,type InternalAxiosRequestConfig,
 } from 'axios';
+import { supportSession } from './supportSession';
 import toast from 'react-hot-toast';
 
 // ======================================================
@@ -79,12 +80,18 @@ declare module 'axios' {
 
 export const tokenStorage = {
   getAccessToken: (): string | null =>
-    localStorage.getItem(AUTH_STORAGE_KEYS.accessToken),
+    supportSession.isActive()
+      ? supportSession.getToken()
+      : localStorage.getItem(AUTH_STORAGE_KEYS.accessToken),
 
+  // Support session mein refresh nahi hota
   getRefreshToken: (): string | null =>
-    localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken),
+    supportSession.isActive() ? null : localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken),
 
-  getUser: (): UserInfo | null => {
+  // Super Admin ka apna login (support overlay ko chhode bina)
+  hasBaseSession: (): boolean => localStorage.getItem(AUTH_STORAGE_KEYS.accessToken) !== null,
+
+  getBaseUser: (): UserInfo | null => {
     const raw = localStorage.getItem(AUTH_STORAGE_KEYS.user);
     if (!raw) return null;
     try {
@@ -92,6 +99,20 @@ export const tokenStorage = {
     } catch {
       return null;
     }
+  },
+
+  getUser: (): UserInfo | null => {
+    const support = supportSession.get();
+    if (support) {
+      return {
+        userId: support.user.userId,
+        fullName: support.user.fullName,
+        email: '',
+        roleId: '',
+        role: support.user.role,
+      };
+    }
+    return tokenStorage.getBaseUser();
   },
 
   // Login, register aur refresh ke baad yahi call hota hai
@@ -133,10 +154,17 @@ const redirectToLogin = (): void => {
 };
 
 const handleSessionExpired = (): void => {
+  // Support session ka token khatam: sirf wahi band karo, Super Admin ka apna login bana rahe
+  if (supportSession.isActive()) {
+    supportSession.clear();
+    toast.error('Support session ended. Please open the business again.', {
+      id: 'support-session-ended',
+    });
+    return;
+  }
+
   tokenStorage.clear();
-  toast.error('Session expired. Please login again.', {
-    id: 'session-expired',
-  });
+  toast.error('Session expired. Please login again.', { id: 'session-expired' });
   redirectToLogin();
 };
 

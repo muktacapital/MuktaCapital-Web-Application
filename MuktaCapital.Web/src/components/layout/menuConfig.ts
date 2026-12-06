@@ -1,4 +1,4 @@
-import { Bug, FlaskConical, Landmark, LayoutDashboard, ListChecks, ShieldAlert, TrendingUp, Users, Wallet, type LucideIcon,} from 'lucide-react';
+import { Bug, Building2, FlaskConical, Landmark, LayoutDashboard, ListChecks, ShieldAlert, TrendingUp, Users, Wallet, type LucideIcon,} from 'lucide-react';
 
 export interface MenuItem {
   to: string;
@@ -48,7 +48,16 @@ export const ADMIN_SECTIONS: readonly MenuSection[] = [
 //  { title: 'Trader Panel', items: TRADER_MENU },
  // { title: 'Viewer Panel', items: VIEWER_MENU },
 ];
-
+export const SUPER_ADMIN_SECTIONS: readonly MenuSection[] = [
+  {
+    title: 'Platform',
+    defaultOpen: true,
+    items: [{ to: '/superadmin/businesses', label: 'Businesses', icon: Building2 }],
+  },
+  { title: 'Admin Panel', items: ADMIN_MENU },
+  { title: 'Trader Panel', items: TRADER_MENU },
+  { title: 'Viewer Panel', items: VIEWER_MENU },
+];
 export const TRADER_SECTIONS: readonly MenuSection[] = [{ items: TRADER_MENU }];
 
 export const VIEWER_SECTIONS: readonly MenuSection[] = [{ items: VIEWER_MENU }];

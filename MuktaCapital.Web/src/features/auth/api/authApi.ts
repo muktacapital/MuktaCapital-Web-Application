@@ -3,6 +3,7 @@ import api, { API_ENDPOINTS, type AuthResponse } from '../../../api/axiosClient'
 export interface RegisterPayload {
   email: string;
   fullName: string;
+  businessName: string;
   password: string;
 }
 

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import type { MenuSection } from './menuConfig';
+import SupportSessionBanner from './SupportSessionBanner';
+import { supportSession } from '../../api/supportSession';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -173,28 +175,32 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            <Menu className="size-5" />
-          </button>
+          <div className="flex min-w-0 flex-1 flex-col">
+        <div className="sticky top-0 z-30">
+          {supportSession && <SupportSessionBanner />}
 
-          <p className="hidden text-sm font-medium text-slate-500 lg:block dark:text-slate-400">
-            {panelName}
-          </p>
+          <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <Menu className="size-5" />
+            </button>
 
-          <div className="ml-auto flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <span className="hidden sm:inline">{user?.fullName}</span>
-            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-              {user?.role}
-            </span>
-          </div>
-        </header>
+            <p className="hidden text-sm font-medium text-slate-500 lg:block dark:text-slate-400">
+              {panelName}
+            </p>
+
+            <div className="ml-auto flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <span className="hidden sm:inline">{user?.fullName}</span>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                {user?.role}
+              </span>
+            </div>
+          </header>
+        </div>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />

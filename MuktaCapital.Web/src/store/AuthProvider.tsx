@@ -1,8 +1,22 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { setAuthFailureHandler, tokenStorage, type AuthResponse, type UserInfo,
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import {
+  setAuthFailureHandler,
+  tokenStorage,
+  type AuthResponse,
+  type UserInfo,
 } from '../api/axiosClient';
+import { supportSession, type SupportSessionData } from '../api/supportSession';
 import { logoutUser } from '../features/auth/api/authApi';
 import { isRoleAllowed } from '../lib/roles';
+import { endSupportSession as endSupportSessionApi } from '../features/superadmin/api/superAdminApi';
+
 import { AuthContext, type AuthContextValue } from './AuthContext';
 
 interface AuthProviderProps {
@@ -10,24 +24,43 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // Page refresh par bhi login bana rahe: localStorage se user padho
-  const [user, setUser] = useState<UserInfo | null>(() =>
-    tokenStorage.getAccessToken() ? tokenStorage.getUser() : null,
+  // Super Admin ka apna login (page refresh par bhi bana rahe)
+  const [baseUser, setBaseUser] = useState<UserInfo | null>(() =>
+    tokenStorage.hasBaseSession() ? tokenStorage.getBaseUser() : null,
   );
 
-  // Refresh token bhi fail ho jaye to axios yahi chalata hai.
-  // User null hote hi ProtectedRoute apne aap /login par bhej deta hai.
+  // Business ka support session (alag, sirf isi tab mein)
+  const support = useSyncExternalStore(supportSession.subscribe, supportSession.get);
+
+  // Support session ke dauraan user = business ka Admin-level view
+  const user = useMemo<UserInfo | null>(
+    () =>
+      support
+        ? {
+            userId: support.user.userId,
+            fullName: support.user.fullName,
+            email: '',
+            roleId: '',
+            role: support.user.role,
+          }
+        : baseUser,
+    [support, baseUser],
+  );
+
+  // Refresh token bhi fail ho jaye to axios yahi chalata hai
   useEffect(() => {
-    setAuthFailureHandler(() => setUser(null));
+    setAuthFailureHandler(() => setBaseUser(null));
   }, []);
 
   const login = useCallback((auth: AuthResponse) => {
     tokenStorage.setSession(auth);
-    setUser(auth.user ?? null);
+    setBaseUser(auth.user ?? null);
   }, []);
 
   const logout = useCallback(async () => {
-    const refreshToken = tokenStorage.getRefreshToken();
+    const refreshToken = localStorage.getItem('mc_refresh_token');
+    supportSession.clear();
+
     try {
       if (refreshToken) {
         await logoutUser(refreshToken);
@@ -35,11 +68,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch {
       // Server tak na pahunche to bhi local logout hona chahiye
     }
+
     tokenStorage.clear();
-    setUser(null);
+    setBaseUser(null);
   }, []);
 
-  // hasRole('Trader') = Trader ke liye true, aur Admin ke liye bhi (Admin ko sab ka access hai)
+  const startSupportSession = useCallback((data: SupportSessionData) => {
+    supportSession.set(data);
+  }, []);
+
+  const endSupportSession = useCallback(async (): Promise<string | null> => {
+    const current = supportSession.get();
+    if (!current) return null;
+
+    // Pehle overlay hatao, taaki agli call Super Admin ke apne token se jaye
+    supportSession.clear();
+
+    try {
+      await endSupportSessionApi(current.sessionId);
+    } catch {
+      // Audit likhna fail ho to bhi user ko bahar nikalo
+    }
+
+    return current.business.id;
+  }, []);
+
   const hasRole = useCallback(
     (...roles: string[]) => {
       if (!user) return false;
@@ -50,8 +103,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isAuthenticated: user !== null, login, logout, hasRole }),
-    [user, login, logout, hasRole],
+    () => ({
+      user,
+      isAuthenticated: user !== null,
+      login,
+      logout,
+      hasRole,
+      supportSession: support,
+      startSupportSession,
+      endSupportSession,
+    }),
+    [user, login, logout, hasRole, support, startSupportSession, endSupportSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

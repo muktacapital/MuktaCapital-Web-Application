@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import PlaceholderPage from '../components/common/PlaceholderPage';
+import PlaceholderPage from '../components/ui/PlaceholderPage';
 import RoleLayout from '../components/layout/RoleLayout';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
@@ -7,6 +7,8 @@ import UnauthorizedPage from '../features/auth/pages/UnauthorizedPage';
 import { ROLES } from '../lib/roles';
 import ProtectedRoute from './ProtectedRoute';
 import RoleHome from './RoleHome';
+import BusinessesPage from '../features/superadmin/pages/BusinessesPage';
+import BusinessDetailPage from '../features/superadmin/pages/BusinessDetailPage';
 
 export default function AppRoutes() {
   return (
@@ -23,6 +25,14 @@ export default function AppRoutes() {
 
         {/* Sidebar layout, user ke role se chunta hai. Admin ke liye har page khula hai. */}
         <Route element={<RoleLayout />}>
+         {/* Sirf SuperAdmin */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.SuperAdmin]} />}>
+            <Route path="/superadmin">
+              <Route index element={<Navigate to="businesses" replace />} />
+              <Route path="businesses" element={<BusinessesPage />} />
+              <Route path="businesses/:businessId" element={<BusinessDetailPage />} />
+            </Route>
+          </Route>
           {/* Admin (aur sirf Admin) */}
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
             <Route path="/admin">

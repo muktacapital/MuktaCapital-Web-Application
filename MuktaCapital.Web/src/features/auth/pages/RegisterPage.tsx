@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail, User } from 'lucide-react';
+import { Building2, Lock, Mail, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -18,6 +18,11 @@ const registerSchema = z
       .trim()
       .min(1, 'Email is required.')
       .email('Enter a valid email address.'),
+    businessName: z
+      .string()
+      .trim()
+      .min(2, 'Company name must be at least 2 characters.')
+      .max(200, 'Company name is too long.'),
     password: z.string().min(8, 'Password must be at least 8 characters.'),
     confirmPassword: z.string().min(1, 'Please confirm your password.'),
   })
@@ -38,7 +43,7 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
+    defaultValues: { fullName: '', businessName: '', email: '', password: '', confirmPassword: '' },
   });
 
   // Pehle se login hai to register page dikhane ka matlab nahi
@@ -52,6 +57,7 @@ export default function RegisterPage() {
         fullName: values.fullName,
         email: values.email,
         password: values.password,
+        businessName: values.businessName,
       });
 
       login(auth);
@@ -76,6 +82,14 @@ export default function RegisterPage() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+
+        <FormField
+          label="Company name"
+          icon={Building2}
+          autoComplete="organization"
+          error={errors.businessName?.message}
+          {...register('businessName')}
+        />
         <FormField
           label="Full name"
           icon={User}
