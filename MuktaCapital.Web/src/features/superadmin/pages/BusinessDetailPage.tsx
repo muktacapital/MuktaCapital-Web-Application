@@ -30,20 +30,19 @@ export default function BusinessDetailPage() {
   const business = loaded?.id === businessId ? loaded.data : null;
 
   useEffect(() => {
-    let cancelled = false;
+  const controller = new AbortController();
 
-    getBusiness(businessId)
-      .then((data) => {
-        if (!cancelled) setLoaded({ id: businessId, data });
-      })
-      .catch(() => {
-        if (!cancelled) setLoaded({ id: businessId, data: null });
-      });
+  getBusiness(businessId, controller.signal)
+    .then((data) => {
+      if (!controller.signal.aborted) setLoaded({ id: businessId, data });
+    })
+    .catch(() => {
+      // Cancel hui request ka koi asar nahi. Asli error ka toast axios dikha chuka hai.
+      if (!controller.signal.aborted) setLoaded({ id: businessId, data: null });
+    });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [businessId]);
+  return () => controller.abort();
+}, [businessId]);
 
   const handleEnter = async (reason: string) => {
     const session = await enterBusiness(businessId, reason);

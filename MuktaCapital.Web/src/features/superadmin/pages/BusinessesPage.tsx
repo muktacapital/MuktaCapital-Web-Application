@@ -32,21 +32,18 @@ export default function BusinessesPage() {
   }, [searchInput]);
 
   useEffect(() => {
-    let cancelled = false;
+  const controller = new AbortController();
 
-    searchBusinesses({ search: search || undefined, page, pageSize: PAGE_SIZE })
-      .then((result) => {
-        if (!cancelled) setLoaded({ key: requestKey, data: result });
-      })
-      .catch(() => {
-        // Error ka toast axios dikha chuka hai
-        if (!cancelled) setLoaded({ key: requestKey, data: null });
-      });
+  searchBusinesses({ search: search || undefined, page, pageSize: PAGE_SIZE }, controller.signal)
+    .then((result) => {
+      if (!controller.signal.aborted) setLoaded({ key: requestKey, data: result });
+    })
+    .catch(() => {
+      if (!controller.signal.aborted) setLoaded({ key: requestKey, data: null });
+    });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [search, page, requestKey]);
+  return () => controller.abort();
+}, [search, page, requestKey]);
 
   const totalPages = data ? Math.max(Math.ceil(data.totalCount / data.pageSize), 1) : 1;
 

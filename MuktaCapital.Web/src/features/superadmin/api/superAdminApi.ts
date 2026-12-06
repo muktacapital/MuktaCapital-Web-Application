@@ -43,17 +43,22 @@ export interface SupportSessionResponse {
   business: { id: string; name: string; code: string };
 }
 
-export const searchBusinesses = async (params: {
-  search?: string;
-  page: number;
-  pageSize: number;
-}): Promise<PagedResult<BusinessListItem>> => {
-  const response = await api.get<PagedResult<BusinessListItem>>('/api/superadmin/businesses', { params });
+export const searchBusinesses = async (
+  params: { search?: string; page: number; pageSize: number },
+  signal?: AbortSignal,
+): Promise<PagedResult<BusinessListItem>> => {
+  const response = await api.get<PagedResult<BusinessListItem>>('/api/superadmin/businesses', {
+    params,
+    signal,
+  });
   return response.data;
 };
 
-export const getBusiness = async (businessId: string): Promise<BusinessDetail> => {
-  const response = await api.get<BusinessDetail>(`/api/superadmin/businesses/${businessId}`);
+export const getBusiness = async (
+  businessId: string,
+  signal?: AbortSignal,
+): Promise<BusinessDetail> => {
+  const response = await api.get<BusinessDetail>(`/api/superadmin/businesses/${businessId}`, { signal });
   return response.data;
 };
 
