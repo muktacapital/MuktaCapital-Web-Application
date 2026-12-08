@@ -1,5 +1,6 @@
 import { Bug, Building2, FlaskConical, Landmark, LayoutDashboard, ListChecks, ShieldAlert, TrendingUp, Users, Wallet, type LucideIcon,} from 'lucide-react';
 
+
 export interface MenuItem {
   to: string;
   label: string;
@@ -45,8 +46,8 @@ export const VIEWER_MENU: readonly MenuItem[] = [
 // Admin ke sidebar mein apne menu ke saath Trader aur Viewer ke pages bhi
 export const ADMIN_SECTIONS: readonly MenuSection[] = [
   { items: ADMIN_MENU },
-//  { title: 'Trader Panel', items: TRADER_MENU },
- // { title: 'Viewer Panel', items: VIEWER_MENU },
+  { title: 'Trader Panel', items: TRADER_MENU },
+  { title: 'Viewer Panel', items: VIEWER_MENU },
 ];
 export const SUPER_ADMIN_SECTIONS: readonly MenuSection[] = [
   {
