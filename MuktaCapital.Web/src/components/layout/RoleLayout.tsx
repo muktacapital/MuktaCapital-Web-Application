@@ -6,13 +6,14 @@ import TraderLayout from './TraderLayout';
 import ViewerLayout from './ViewerLayout';
 import SuperAdminLayout from './SuperAdminLayout';
 
-/**
- * Layout URL se nahi, USER KE ROLE se chunta hai.
- * Isliye Admin /trader/... ya /viewer/... kholega tab bhi uske paas apna poora Admin sidebar rahega.
- */
 export default function RoleLayout() {
-  const { user } = useAuth();
+  const { user, isSupportSession } = useAuth();
   const role = user?.role?.toLowerCase();
+
+  // ⭐ KEY FIX: Agar Support Session hai TO SuperAdminLayout hi dikhao,
+  // chahe user.role "Admin" ya "Trader" kyun na ho.
+  // SuperAdminLayout andar se `isSupportSession` dekh ke menu switch karega.
+  if (isSupportSession) return <SuperAdminLayout />;
 
   if (role === ROLES.SuperAdmin.toLowerCase()) return <SuperAdminLayout />;
   if (role === ROLES.Admin.toLowerCase()) return <AdminLayout />;

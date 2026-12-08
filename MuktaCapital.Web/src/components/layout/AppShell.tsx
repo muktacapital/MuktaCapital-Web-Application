@@ -4,7 +4,6 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import type { MenuSection } from './menuConfig';
 import SupportSessionBanner from './SupportSessionBanner';
-import { supportSession } from '../../api/supportSession';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -23,7 +22,6 @@ function MenuGroup({ section, onNavigate }: MenuGroupProps) {
   const containsActivePage = section.items.some((item) => pathname.startsWith(item.to));
   const isCollapsible = Boolean(section.title);
   const [open, setOpen] = useState(section.defaultOpen ?? containsActivePage);
-
   const showItems = !isCollapsible || open;
 
   return (
@@ -65,7 +63,8 @@ interface SidebarContentProps {
 }
 
 function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarContentProps) {
-  const { user, logout } = useAuth();
+  // ⭐ UPDATED: Context se naye fields bhi lo
+  const { user, logout, isSupportSession, originalRole } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -114,6 +113,13 @@ function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarCon
           <span className="truncate">{user?.fullName}</span>
         </div>
 
+        {/* ⭐ ADDED: Support Mode Indicator in Footer */}
+        {isSupportSession && originalRole && (
+          <div className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+            Logged in as: <strong className="text-slate-700 dark:text-slate-200">{originalRole}</strong>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={handleLogout}
@@ -134,7 +140,8 @@ interface AppShellProps {
 
 /** Left sidebar + top bar + content area. Admin/Trader/Viewer layouts isi ko alag menu ke saath use karte hain. */
 export default function AppShell({ panelName, sections }: AppShellProps) {
-  const { user } = useAuth();
+  // ⭐ UPDATED: Context se user, isSupportSession lo
+  const { user, isSupportSession } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Mobile menu Esc dabane par band ho
@@ -175,9 +182,10 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
         </div>
       )}
 
-          <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="sticky top-0 z-30">
-          {supportSession && <SupportSessionBanner />}
+          {/* ⭐ UPDATED: Banner context se check karo (supportSession object bhi context mein hai) */}
+          {isSupportSession && <SupportSessionBanner />}
 
           <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
             <button

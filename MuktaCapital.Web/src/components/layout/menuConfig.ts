@@ -50,11 +50,7 @@ export const ADMIN_SECTIONS: readonly MenuSection[] = [
   { title: 'Viewer Panel', items: VIEWER_MENU },
 ];
 export const SUPER_ADMIN_SECTIONS: readonly MenuSection[] = [
-  {
-    title: 'Platform',
-    defaultOpen: true,
-    items: [{ to: '/superadmin/businesses', label: 'Businesses', icon: Building2 }],
-  },
+  {title: 'Platform',defaultOpen: true,items: [{ to: '/superadmin/businesses', label: 'Businesses', icon: Building2 }],},
   { title: 'Admin Panel', items: ADMIN_MENU },
   { title: 'Trader Panel', items: TRADER_MENU },
   { title: 'Viewer Panel', items: VIEWER_MENU },

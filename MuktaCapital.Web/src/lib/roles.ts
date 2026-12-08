@@ -9,12 +9,6 @@ export type RoleName = (typeof ROLES)[keyof typeof ROLES];
 
 const sameRole = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-/**
- * SuperAdmin: sab kuch.
- * Admin: sab kuch, sivay un pages ke jo SIRF SuperAdmin ke liye hain.
- * Baaki: sirf allowedRoles mein jo likha hai.
- * Backend mein bhi yahi rule rakho ([Authorize(Roles = "SuperAdmin,Admin,Trader")] jaisa).
- */
 export const isRoleAllowed = (
   userRole: string | null | undefined,
   allowedRoles: readonly string[],
@@ -38,7 +32,6 @@ const ROLE_HOME_PATHS: Record<string, string> = {
 
 export const getHomePath = (role?: string | null): string | null => {
   if (!role) return null;
-
   const match = Object.entries(ROLE_HOME_PATHS).find(([name]) => sameRole(name, role));
   return match ? match[1] : null;
 };

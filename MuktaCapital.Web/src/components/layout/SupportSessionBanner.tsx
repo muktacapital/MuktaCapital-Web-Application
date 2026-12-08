@@ -11,25 +11,29 @@ const formatRemaining = (ms: number): string => {
 };
 
 export default function SupportSessionBanner() {
+  // ⭐ Context se raw supportSession object (business.name, expiresAtUtc) aur endSupportSession lo
   const { supportSession, endSupportSession } = useAuth();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
 
-  const remaining = supportSession ? new Date(supportSession.expiresAtUtc).getTime() - now : 0;
-
+  const remaining = supportSession 
+    ? new Date(supportSession.expiresAtUtc).getTime() - now 
+    : 0;
   const exit = useCallback(async () => {
     const businessId = await endSupportSession();
+    // AuthProvider endSupportSession businessId return karta hai
     navigate(businessId ? `/superadmin/businesses/${businessId}` : '/superadmin/businesses', {
       replace: true,
     });
   }, [endSupportSession, navigate]);
 
+  // Timer har second update kare
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
-  // Time khatam: apne aap bahar
+  // Auto-expire: time khatam hone par apne aap exit
   useEffect(() => {
     if (supportSession && remaining <= 0) {
       void exit();
