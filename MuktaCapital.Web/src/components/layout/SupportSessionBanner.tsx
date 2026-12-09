@@ -1,6 +1,7 @@
-import { Eye, LogOut } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, ChevronRight, Eye, LogOut } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ROLES, getHomePath } from '../../lib/roles';
 import { useAuth } from '../../store/useAuth';
 
 const formatRemaining = (ms: number): string => {
@@ -11,34 +12,45 @@ const formatRemaining = (ms: number): string => {
 };
 
 export default function SupportSessionBanner() {
-  // ⭐ Context se raw supportSession object (business.name, expiresAtUtc) aur endSupportSession lo
-  const { supportSession, endSupportSession } = useAuth();
+  const { supportSession, supportStack, superAdminName, endSupportSession, exitSupportSessions } =useAuth();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
+  const leavingRef = useRef(false);
 
-  const remaining = supportSession 
-    ? new Date(supportSession.expiresAtUtc).getTime() - now 
-    : 0;
-  const exit = useCallback(async () => {
-    const businessId = await endSupportSession();
-    // AuthProvider endSupportSession businessId return karta hai
-    navigate(businessId ? `/superadmin/businesses/${businessId}` : '/superadmin/businesses', {
-      replace: true,
-    });
+  const isUserLevel = supportStack.length > 1;
+  const businessId = supportSession?.business.id;
+  const remaining = supportSession ? new Date(supportSession.expiresAtUtc).getTime() - now : 0;
+
+  // Exit: saare sessions band, Super Admin ke us business ke page par wapas
+  const exitToSuperAdmin = useCallback(async () => {
+    if (!businessId || leavingRef.current) return;
+    leavingRef.current = true;
+
+    await exitSupportSessions();
+    navigate(`/superadmin/businesses/${businessId}`, { replace: true });
+  }, [businessId, exitSupportSessions, navigate]);
+
+  // Back to business: sirf user ka session band, business ka Admin view bana rahe
+  const backToBusiness = useCallback(async () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+
+    await endSupportSession();
+    leavingRef.current = false;
+    navigate(getHomePath(ROLES.Admin) ?? '/admin/dashboard', { replace: true });
   }, [endSupportSession, navigate]);
 
-  // Timer har second update kare
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
-  // Auto-expire: time khatam hone par apne aap exit
+  // Time khatam: apne aap Super Admin par wapas
   useEffect(() => {
     if (supportSession && remaining <= 0) {
-      void exit();
+      void exitToSuperAdmin();
     }
-  }, [supportSession, remaining, exit]);
+  }, [supportSession, remaining, exitToSuperAdmin]);
 
   if (!supportSession) return null;
 
@@ -47,16 +59,38 @@ export default function SupportSessionBanner() {
       role="status"
       className="flex flex-wrap items-center justify-between gap-2 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950"
     >
-      <span className="flex items-center gap-2">
+      <span className="flex flex-wrap items-center gap-x-1.5">
         <Eye className="size-4" aria-hidden="true" />
-        Viewing <strong>{supportSession.business.name}</strong> as Super Admin (read-only)
+        <span>Super Admin{superAdminName ? ` ${superAdminName}` : ''}</span>
+        <ChevronRight className="size-4" aria-hidden="true" />
+        <strong>{supportSession.business.name}</strong>
+
+        {isUserLevel && (
+          <>
+            <ChevronRight className="size-4" aria-hidden="true" />
+            <strong>{supportSession.user.fullName}</strong>
+            <span>({supportSession.user.role})</span>
+          </>
+        )}
       </span>
 
-      <span className="flex items-center gap-3">
+      <span className="flex flex-wrap items-center gap-3">
         <span className="tabular-nums">Time left {formatRemaining(remaining)}</span>
+
+        {isUserLevel && (
+          <button
+            type="button"
+            onClick={() => void backToBusiness()}
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-950 px-3 py-1 hover:bg-amber-400"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to business
+          </button>
+        )}
+
         <button
           type="button"
-          onClick={() => void exit()}
+          onClick={() => void exitToSuperAdmin()}
           className="inline-flex items-center gap-1.5 rounded-md bg-amber-950 px-3 py-1 text-amber-50 hover:bg-amber-900"
         >
           <LogOut className="size-4" aria-hidden="true" />

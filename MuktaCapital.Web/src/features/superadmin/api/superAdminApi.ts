@@ -1,4 +1,5 @@
-import api from "../../../api/axiosClient";
+import api from '../../../api/axiosClient';
+import type { SupportSessionData } from '../../../api/supportSession';
 
 export interface PagedResult<T> {
   items: T[];
@@ -37,11 +38,25 @@ export interface BusinessDetail {
 
 export interface SupportSessionResponse {
   sessionId: string;
+  parentSessionId: string | null;
   accessToken: string;
   expiresAtUtc: string;
   user: { userId: string; fullName: string; role: string };
   business: { id: string; name: string; code: string };
+  targetUserId: string | null;
 }
+
+export const toSupportSessionData = (response: SupportSessionResponse): SupportSessionData => ({
+  sessionId: response.sessionId,
+  parentSessionId: response.parentSessionId,
+  token: response.accessToken,
+  expiresAtUtc: response.expiresAtUtc,
+  user: response.user,
+  business: response.business,
+  targetUserId: response.targetUserId,
+});
+
+const bearer = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 
 export const searchBusinesses = async (
   params: { search?: string; page: number; pageSize: number },
@@ -73,7 +88,23 @@ export const enterBusiness = async (
   return response.data;
 };
 
-export const endSupportSession = async (sessionId: string): Promise<void> => {
-  // Fail ho to bhi user ko bahar nikalna hai, isliye toast nahi
-  await api.post(`/api/superadmin/support-sessions/${sessionId}/end`, null, { skipErrorToast: true });
+/** Business ke andar kisi user ke roop mein kholo. token = business-level session ka token. */
+export const viewAsUser = async (
+  userId: string,
+  token: string,
+): Promise<SupportSessionResponse> => {
+  const response = await api.post<SupportSessionResponse>(
+    '/api/support/view-as',
+    { userId },
+    bearer(token),
+  );
+  return response.data;
+};
+
+/** Abhi ka support session khatam. token na do to abhi ka (sabse upar wala) token use hota hai. */
+export const endCurrentSupportSession = async (token?: string): Promise<void> => {
+  await api.post('/api/support/end', null, {
+    skipErrorToast: true,
+    ...(token ? bearer(token) : {}),
+  });
 };

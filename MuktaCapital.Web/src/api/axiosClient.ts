@@ -157,9 +157,10 @@ const handleSessionExpired = (): void => {
   // Support session ka token khatam: sirf wahi band karo, Super Admin ka apna login bana rahe
   if (supportSession.isActive()) {
     supportSession.clear();
-    toast.error('Support session ended. Please open the business again.', {
+    toast.error('Support session ended. Please open the account again.', {
       id: 'support-session-ended',
     });
+    window.location.assign('/superadmin/businesses');
     return;
   }
 
@@ -326,7 +327,7 @@ const getRefreshedToken = (): Promise<string> => {
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = tokenStorage.getAccessToken();
-    if (token) {
+    if (token && !config.headers.has('Authorization')) {
       setAuthorizationHeader(config, token);
     }
     return config;

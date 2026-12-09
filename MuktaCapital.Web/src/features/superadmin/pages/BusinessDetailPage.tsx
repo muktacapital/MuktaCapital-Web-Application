@@ -1,10 +1,12 @@
-import { ArrowLeft, LogIn } from 'lucide-react';
+import { ArrowLeft, Eye, LogIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { formatDateTime } from '../../../lib/format';
-import { enterBusiness, getBusiness, type BusinessDetail } from '../api/superAdminApi';
+import { getHomePath } from '../../../lib/roles';
 import { useAuth } from '../../../store/useAuth';
+import {endCurrentSupportSession,enterBusiness, getBusiness,toSupportSessionData, viewAsUser, 
+  type BusinessDetail, type BusinessUser,} from '../api/superAdminApi';
 import EnterBusinessModal from './EnterBusinessModal';
 
 const ROLE_BADGE: Record<string, string> = {
@@ -12,6 +14,8 @@ const ROLE_BADGE: Record<string, string> = {
   Trader: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
   Viewer: 'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300',
 };
+
+type ModalState = { kind: 'business' } | { kind: 'user'; user: BusinessUser } | null;
 
 interface Loaded {
   id: string;
@@ -24,39 +28,57 @@ export default function BusinessDetailPage() {
   const navigate = useNavigate();
 
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modal, setModal] = useState<ModalState>(null);
 
   const loading = loaded?.id !== businessId;
   const business = loaded?.id === businessId ? loaded.data : null;
 
   useEffect(() => {
-  const controller = new AbortController();
+    const controller = new AbortController();
 
-  getBusiness(businessId, controller.signal)
-    .then((data) => {
-      if (!controller.signal.aborted) setLoaded({ id: businessId, data });
-    })
-    .catch(() => {
-      // Cancel hui request ka koi asar nahi. Asli error ka toast axios dikha chuka hai.
-      if (!controller.signal.aborted) setLoaded({ id: businessId, data: null });
-    });
+    getBusiness(businessId, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setLoaded({ id: businessId, data });
+      })
+      .catch(() => {
+        // Cancel hui request ka koi asar nahi. Asli error ka toast axios dikha chuka hai.
+        if (!controller.signal.aborted) setLoaded({ id: businessId, data: null });
+      });
 
-  return () => controller.abort();
-}, [businessId]);
+    return () => controller.abort();
+  }, [businessId]);
 
-  const handleEnter = async (reason: string) => {
-    const session = await enterBusiness(businessId, reason);
+  const handleConfirm = async (reason: string) => {
+    const target = modal?.kind === 'user' ? modal.user : null;
 
-    startSupportSession({
-      sessionId: session.sessionId,
-      token: session.accessToken,
-      expiresAtUtc: session.expiresAtUtc,
-      user: session.user,
-      business: session.business,
-    });
+    const businessSession = await enterBusiness(businessId, reason);
+    const sessionsToStart = [toSupportSessionData(businessSession)];
+    let landing = businessSession;
 
-    toast.success(`Viewing ${session.business.name} (read-only)`);
-    navigate('/admin/dashboard');
+    if (target) {
+      try {
+        // Business wale token se hi user ke roop mein kholo
+        const userSession = await viewAsUser(target.userId, businessSession.accessToken);
+        sessionsToStart.push(toSupportSessionData(userSession));
+        landing = userSession;
+      } catch (error) {
+        // User kholna fail hua: adhoora business session server par band karo
+        try {
+          await endCurrentSupportSession(businessSession.accessToken);
+        } catch {
+          // ignore
+        }
+        throw error;
+      }
+    }
+
+    // Dono ek saath: beech mein koi ajeeb screen nahi dikhti
+    sessionsToStart.forEach((session) => startSupportSession(session));
+
+    toast.success(
+      target ? `Viewing as ${target.fullName}` : `Viewing ${businessSession.business.name}`,
+    );
+    navigate(getHomePath(landing.user.role) ?? '/dashboard');
   };
 
   return (
@@ -86,14 +108,7 @@ export default function BusinessDetailPage() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
-            >
-              <LogIn className="size-4" aria-hidden="true" />
-              Login to this business
-            </button>
+           
           </div>
 
           <h2 className="mb-3 mt-8 text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -109,12 +124,13 @@ export default function BusinessDetailPage() {
                   <th className="px-4 py-3 font-semibold">Role</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 font-semibold">Joined (IST)</th>
+                  <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {business.users.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={6} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
                       No users in this business.
                     </td>
                   </tr>
@@ -135,6 +151,16 @@ export default function BusinessDetailPage() {
                     </td>
                     <td className="px-4 py-3">{user.isActive ? 'Active' : 'Inactive'}</td>
                     <td className="px-4 py-3">{formatDateTime(user.createdAtUtc)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setModal({ kind: 'user', user })}
+                        className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      >
+                        <Eye className="size-4" aria-hidden="true" />
+                        Open account
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -143,11 +169,16 @@ export default function BusinessDetailPage() {
         </>
       )}
 
-      {modalOpen && business && (
+      {modal && business && (
         <EnterBusinessModal
-          businessName={business.name}
-          onClose={() => setModalOpen(false)}
-          onConfirm={handleEnter}
+          title={ modal.kind === 'user'? `Open ${modal.user.fullName}'s account`: `Login to ${business.name}` }  
+          description={  modal.kind === 'user'      
+              ? `You will see exactly what ${modal.user.fullName} (${modal.user.role}) sees: their layout, menu and data. Every change you make is recorded in the audit log.`
+              : `You will work as the Admin of ${business.name}. Every change you make is recorded in the audit log.`
+          }
+          confirmLabel={modal.kind === 'user' ? 'Open account' : 'Login'}
+          onClose={() => setModal(null)}
+          onConfirm={handleConfirm}
         />
       )}
     </div>

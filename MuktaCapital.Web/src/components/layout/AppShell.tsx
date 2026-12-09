@@ -22,6 +22,7 @@ function MenuGroup({ section, onNavigate }: MenuGroupProps) {
   const containsActivePage = section.items.some((item) => pathname.startsWith(item.to));
   const isCollapsible = Boolean(section.title);
   const [open, setOpen] = useState(section.defaultOpen ?? containsActivePage);
+
   const showItems = !isCollapsible || open;
 
   return (
@@ -63,8 +64,7 @@ interface SidebarContentProps {
 }
 
 function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarContentProps) {
-  // ⭐ UPDATED: Context se naye fields bhi lo
-  const { user, logout, isSupportSession, originalRole } = useAuth();
+  const { user, logout, supportSession } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -81,7 +81,10 @@ function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarCon
           </div>
           <div className="leading-tight">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">MuktaCapital</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{panelName}</p>
+            {/* Support session mein business ka naam, warna panel ka naam */}
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {supportSession ? supportSession.business.name : panelName}
+            </p>
           </div>
         </div>
 
@@ -113,13 +116,6 @@ function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarCon
           <span className="truncate">{user?.fullName}</span>
         </div>
 
-        {/* ⭐ ADDED: Support Mode Indicator in Footer */}
-        {isSupportSession && originalRole && (
-          <div className="mb-2 text-xs text-slate-500 dark:text-slate-400">
-            Logged in as: <strong className="text-slate-700 dark:text-slate-200">{originalRole}</strong>
-          </div>
-        )}
-
         <button
           type="button"
           onClick={handleLogout}
@@ -138,10 +134,9 @@ interface AppShellProps {
   sections: readonly MenuSection[];
 }
 
-/** Left sidebar + top bar + content area. Admin/Trader/Viewer layouts isi ko alag menu ke saath use karte hain. */
+/** Left sidebar + top bar + content area. Admin/Trader/Viewer/SuperAdmin layouts isi ko alag menu ke saath use karte hain. */
 export default function AppShell({ panelName, sections }: AppShellProps) {
-  // ⭐ UPDATED: Context se user, isSupportSession lo
-  const { user, isSupportSession } = useAuth();
+  const { user, supportSession } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Mobile menu Esc dabane par band ho
@@ -183,9 +178,9 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Banner (support session mein) aur top bar, dono saath sticky */}
         <div className="sticky top-0 z-30">
-          {/* ⭐ UPDATED: Banner context se check karo (supportSession object bhi context mein hai) */}
-          {isSupportSession && <SupportSessionBanner />}
+          {supportSession && <SupportSessionBanner />}
 
           <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
             <button

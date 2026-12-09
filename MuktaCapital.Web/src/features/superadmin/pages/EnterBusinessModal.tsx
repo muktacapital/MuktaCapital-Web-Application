@@ -2,7 +2,9 @@ import { LoaderCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface EnterBusinessModalProps {
-  businessName: string;
+  title: string;
+  description: string;
+  confirmLabel?: string;
   onClose: () => void;
   /** Fail ho to throw karo: modal khula rahega */
   onConfirm: (reason: string) => Promise<void>;
@@ -10,7 +12,13 @@ interface EnterBusinessModalProps {
 
 const MIN_REASON_LENGTH = 5;
 
-export default function EnterBusinessModal({ businessName, onClose, onConfirm }: EnterBusinessModalProps) {
+export default function EnterBusinessModal({
+  title,
+  description,
+  confirmLabel = 'Continue',
+  onClose,
+  onConfirm,
+}: EnterBusinessModalProps) {
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,7 +50,11 @@ export default function EnterBusinessModal({ businessName, onClose, onConfirm }:
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/60" onClick={submitting ? undefined : onClose} aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-slate-900/60"
+        onClick={submitting ? undefined : onClose}
+        aria-hidden="true"
+      />
 
       <form
         onSubmit={handleSubmit}
@@ -52,11 +64,9 @@ export default function EnterBusinessModal({ businessName, onClose, onConfirm }:
         className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900"
       >
         <h2 id="enter-business-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-          Login to {businessName}
+          {title}
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          You will see this business as read-only for 30 minutes. This action is recorded in the audit log.
-        </p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
 
         <label htmlFor="reason" className="mb-1.5 mt-4 block text-sm font-medium text-slate-700 dark:text-slate-300">
           Reason
@@ -87,7 +97,7 @@ export default function EnterBusinessModal({ businessName, onClose, onConfirm }:
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-            Login
+            {confirmLabel}
           </button>
         </div>
       </form>
