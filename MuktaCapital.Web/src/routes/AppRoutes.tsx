@@ -9,6 +9,7 @@ import ProtectedRoute from './ProtectedRoute';
 import RoleHome from './RoleHome';
 import BusinessesPage from '../features/superadmin/pages/BusinessesPage';
 import BusinessDetailPage from '../features/superadmin/pages/BusinessDetailPage';
+import BusinessOverviewCard from '../components/BusinessOverviewCard';
 
 export default function AppRoutes() {
   return (
@@ -37,7 +38,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
             <Route path="/admin">
               <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<PlaceholderPage title="Admin Dashboard" />} />
+               <Route path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />} />    {/* /admin */}
               <Route path="users" element={<PlaceholderPage title="Users" />} />
               <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
               <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
@@ -45,6 +46,7 @@ export default function AppRoutes() {
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
               <Route path="risk" element={<PlaceholderPage title="Risk Controls" />} />
               <Route path="logs" element={<PlaceholderPage title="Error Logs" />} />
+              
             </Route>
           </Route>
 
@@ -52,12 +54,12 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Trader]} />}>
             <Route path="/trader">
               <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<PlaceholderPage title="Trader Dashboard" />} />
+             <Route path="dashboard" element={<BusinessOverviewCard title="Trader Dashboard" />} />   {/* /trader */}
               <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
-              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
+              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />          
             </Route>
           </Route>
 
@@ -65,7 +67,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Viewer]} />}>
             <Route path="/viewer">
               <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<PlaceholderPage title="Viewer Dashboard" />} />
+               <Route path="dashboard" element={<BusinessOverviewCard title="Viewer Dashboard" />} />   {/* /viewer */}
               <Route path="strategies" element={<PlaceholderPage title="Strategies (read-only)" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders (read-only)" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio (read-only)" />} />
