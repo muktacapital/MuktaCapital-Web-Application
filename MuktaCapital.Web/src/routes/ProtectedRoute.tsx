@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { getHomePath } from '../lib/roles';
 import { useAuth } from '../store/useAuth';
 
 interface ProtectedRouteProps {
@@ -7,7 +8,7 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { isAuthenticated, hasRole } = useAuth();
+  const { isAuthenticated, hasRole, user, supportSession } = useAuth();
   const location = useLocation();
 
   // 1) Pehle: login hai ya nahi
@@ -17,6 +18,12 @@ export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
 
   // 2) Phir: role allowed hai ya nahi
   if (allowedRoles && allowedRoles.length > 0 && !hasRole(...allowedRoles)) {
+    // Business mein enter karte hi role Super Admin se Admin ban jata hai, par page abhi
+    // /superadmin/... ka hota hai. Ye "permission nahi" nahi, bas page badalna baaki hai.
+    if (supportSession && location.pathname.startsWith('/superadmin')) {
+      return <Navigate to={getHomePath(user?.role) ?? '/dashboard'} replace />;
+    }
+
     return <Navigate to="/unauthorized" replace />;
   }
 

@@ -35,3 +35,5 @@ export const getHomePath = (role?: string | null): string | null => {
   const match = Object.entries(ROLE_HOME_PATHS).find(([name]) => sameRole(name, role));
   return match ? match[1] : null;
 };
+export const isSuperAdminRole = (role?: string | null): boolean =>
+  !!role && role.toLowerCase() === ROLES.SuperAdmin.toLowerCase();

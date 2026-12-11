@@ -10,7 +10,6 @@ import ViewerLayout from './ViewerLayout';
 export default function RoleLayout() {
   const { user } = useAuth();
   const role = user?.role?.toLowerCase();
-  console.log('layout role =', user?.role);
 
   if (role === ROLES.SuperAdmin.toLowerCase()) return <SuperAdminLayout />;
   if (role === ROLES.Admin.toLowerCase()) return <AdminLayout />;

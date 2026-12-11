@@ -26,27 +26,295 @@ export default function AppRoutes() {
 
         {/* Sidebar layout, user ke role se chunta hai. Admin ke liye har page khula hai. */}
         <Route element={<RoleLayout />}>
-         {/* Sirf SuperAdmin */}
+          {/* Sirf SuperAdmin */}
           <Route element={<ProtectedRoute allowedRoles={[ROLES.SuperAdmin]} />}>
             <Route path="/superadmin">
-              <Route index element={<Navigate to="businesses" replace />} />
+              <Route index element={<Navigate to="dashboard" replace />} />
+              {/* Dashboard */}
+              <Route path="dashboard" element={<PlaceholderPage title="Dashboard" />} />
+              {/* Business / Tenant Management */}
               <Route path="businesses" element={<BusinessesPage />} />
               <Route path="businesses/:businessId" element={<BusinessDetailPage />} />
+              <Route path="tenants" element={<PlaceholderPage title="Tenant Management" />} />
+              {/* Admin & User Management */}
+              <Route path="adminmanagement" element={<PlaceholderPage title="Admin Management" />} />
+              <Route path="usermanagement" element={<PlaceholderPage title="User Management" />} />
+              <Route
+                path="rolepermissions"
+                element={<PlaceholderPage title="Role & Permissions" />}
+              />
+              <Route
+                path="kyc"
+                element={<PlaceholderPage title="KYC Management" />}
+              />
+
+              {/* Broker Management */}
+              <Route
+                path="brokermanagement"
+                element={<PlaceholderPage title="Broker Management" />}
+              />
+              <Route
+                path="brokeraccounts"
+                element={<PlaceholderPage title="Broker Accounts" />}
+              />
+              <Route
+                path="brokerlogs"
+                element={<PlaceholderPage title="Broker API Logs" />}
+              />
+
+              {/* Strategy Management */}
+              <Route
+                path="strategies"
+                element={<PlaceholderPage title="Strategy Management" />}
+              />
+              <Route
+                path="strategiesapproval"
+                element={<PlaceholderPage title="Strategy Approval" />}
+              />
+              <Route
+                path="strategymarketplace"
+                element={<PlaceholderPage title="Strategy Marketplace" />}
+              />
+
+              {/* Trading Management */}
+              <Route
+                path="trading"
+                element={<PlaceholderPage title="Trading Management" />}
+              />
+              <Route
+                path="orders"
+                element={<PlaceholderPage title="Order Management" />}
+              />
+              <Route
+                path="trades"
+                element={<PlaceholderPage title="Trade Management" />}
+              />
+              <Route
+                path="positions"
+                element={<PlaceholderPage title="Positions" />}
+              />
+              <Route
+                path="execution"
+                element={<PlaceholderPage title="Algo Execution Monitor" />}
+              />
+
+              {/* Risk Management */}
+              <Route
+                path="risk"
+                element={<PlaceholderPage title="Risk Management" />}
+              />
+              <Route
+                path="killswitch"
+                element={<PlaceholderPage title="Global Kill Switch" />}
+              />
+
+              {/* Subscription & Revenue */}
+              <Route
+                path="subscriptions"
+                element={<PlaceholderPage title="Subscription Management" />}
+              />
+              <Route
+                path="plans"
+                element={<PlaceholderPage title="Subscription Plans" />}
+              />
+              <Route
+                path="commission"
+                element={<PlaceholderPage title="Commission Management" />}
+              />
+              <Route
+                path="revenue"
+                element={<PlaceholderPage title="Revenue Management" />}
+              />
+
+              {/* Finance */}
+              <Route
+                path="payment"
+                element={<PlaceholderPage title="Payment Management" />}
+              />
+              <Route
+                path="refunds"
+                element={<PlaceholderPage title="Refund Management" />}
+              />
+              <Route
+                path="fund"
+                element={<PlaceholderPage title="Fund Management" />}
+              />
+              <Route
+                path="ledger"
+                element={<PlaceholderPage title="Financial Ledger" />}
+              />
+              <Route
+                path="settlements"
+                element={<PlaceholderPage title="Settlements" />}
+              />
+
+              {/* Reports */}
+              <Route
+                path="reports"
+                element={<PlaceholderPage title="Reports & Analytics" />}
+              />
+
+              {/* Notifications & Support */}
+              <Route
+                path="notifications"
+                element={<PlaceholderPage title="Notifications" />}
+              />
+              <Route
+                path="support"
+                element={<PlaceholderPage title="Support Management" />}
+              />
+
+              {/* System Management */}
+              <Route
+                path="api-management"
+                element={<PlaceholderPage title="API Management" />}
+              />
+              <Route
+                path="webhooks"
+                element={<PlaceholderPage title="Webhook Management" />}
+              />
+              <Route
+                path="auditlogs"
+                element={<PlaceholderPage title="Audit Logs" />}
+              />
+              <Route
+                path="security"
+                element={<PlaceholderPage title="Security Management" />}
+              />
+              <Route
+                path="systemsettings"
+                element={<PlaceholderPage title="System Settings" />}
+              />
+              <Route
+                path="monitoring"
+                element={<PlaceholderPage title="System Monitoring" />}
+              />
+              <Route
+                path="backups"
+                element={<PlaceholderPage title="Database Backup" />}
+              />
             </Route>
           </Route>
+         
           {/* Admin (aur sirf Admin) */}
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
             <Route path="/admin">
               <Route index element={<Navigate to="dashboard" replace />} />
-               <Route path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />} />    {/* /admin */}
-              <Route path="users" element={<PlaceholderPage title="Users" />} />
-              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
-              <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
-              <Route path="orders" element={<PlaceholderPage title="Orders" />} />
-              <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
-              <Route path="risk" element={<PlaceholderPage title="Risk Controls" />} />
-              <Route path="logs" element={<PlaceholderPage title="Error Logs" />} />
-              
+              {/* Dashboard */}
+              <Route  path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />}/>                      
+              {/* Users */}
+              <Route  path="users" element={<PlaceholderPage title="User Management" />}/>          
+              <Route  path="kyc" element={<PlaceholderPage title="KYC Management" />} />
+              {/* Brokers */}
+              <Route
+                path="brokers"
+                element={<PlaceholderPage title="Broker Management" />}
+              />
+              <Route
+                path="brokeraccounts"
+                element={<PlaceholderPage title="Broker Accounts" />}
+              />
+              <Route
+                path="brokerlogs"
+                element={<PlaceholderPage title="Broker Connection Logs" />}
+              />
+
+              {/* Strategies */}
+              <Route
+                path="strategies"
+                element={<PlaceholderPage title="Strategy Management" />}
+              />
+              <Route
+                path="strategyassignment"
+                element={<PlaceholderPage title="Strategy Assignment" />}
+              />
+              <Route
+                path="strategylogs"
+                element={<PlaceholderPage title="Strategy Logs" />}
+              />
+
+              {/* Trading */}
+              <Route
+                path="trading"
+                element={<PlaceholderPage title="Trading Monitor" />}
+              />
+              <Route
+                path="orders"
+                element={<PlaceholderPage title="Order Book" />}
+              />
+              <Route
+                path="trades"
+                element={<PlaceholderPage title="Trade Book" />}
+              />
+              <Route
+                path="positions"
+                element={<PlaceholderPage title="Positions" />}
+              />
+              <Route
+                path="execution"
+                element={<PlaceholderPage title="Execution Logs" />}
+              />
+
+              {/* Portfolio */}
+              <Route
+                path="portfolio"
+                element={<PlaceholderPage title="Portfolio" />}
+              />
+
+              {/* Risk */}
+              <Route
+                path="risk"
+                element={<PlaceholderPage title="Risk Controls" />}
+              />
+              <Route
+                path="killswitch"
+                element={<PlaceholderPage title="Kill Switch" />}
+              />
+
+              {/* Subscription & Finance */}
+              <Route
+                path="subscriptions"
+                element={<PlaceholderPage title="Subscriptions" />}
+              />
+              <Route
+                path="commission"
+                element={<PlaceholderPage title="Commission Reports" />}
+              />
+              <Route
+                path="payment"
+                element={<PlaceholderPage title="Payments" />}
+              />
+              <Route
+                path="fund"
+                element={<PlaceholderPage title="Fund Management" />}
+              />
+
+              {/* Reports */}
+              <Route
+                path="reports"
+                element={<PlaceholderPage title="Reports & Analytics" />}
+              />
+
+              {/* Communication */}
+              <Route
+                path="notifications"
+                element={<PlaceholderPage title="Notifications" />}
+              />
+              <Route
+                path="support"
+                element={<PlaceholderPage title="Support Tickets" />}
+              />
+
+              {/* Logs */}
+              <Route
+                path="logs"
+                element={<PlaceholderPage title="Error Logs" />}
+              />
+              <Route
+                path="activitylogs"
+                element={<PlaceholderPage title="Activity Logs" />}
+              />
+
             </Route>
           </Route>
 
@@ -54,12 +322,12 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Trader]} />}>
             <Route path="/trader">
               <Route index element={<Navigate to="dashboard" replace />} />
-             <Route path="dashboard" element={<BusinessOverviewCard title="Trader Dashboard" />} />   {/* /trader */}
+              <Route path="dashboard" element={<BusinessOverviewCard title="Trader Dashboard" />} />   {/* /trader */}
               <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
-              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />          
+              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
             </Route>
           </Route>
 
@@ -67,7 +335,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Viewer]} />}>
             <Route path="/viewer">
               <Route index element={<Navigate to="dashboard" replace />} />
-               <Route path="dashboard" element={<BusinessOverviewCard title="Viewer Dashboard" />} />   {/* /viewer */}
+              <Route path="dashboard" element={<BusinessOverviewCard title="Viewer Dashboard" />} />   {/* /viewer */}
               <Route path="strategies" element={<PlaceholderPage title="Strategies (read-only)" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders (read-only)" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio (read-only)" />} />

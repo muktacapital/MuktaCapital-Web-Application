@@ -25,7 +25,7 @@ interface LocationState {
 }
 
 export default function LoginPage() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated,user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -36,10 +36,11 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
-
   if (isAuthenticated) {
-    return <Navigate to={redirectTo} replace />;
-  }
+  const targetPath =user?.role === 'SuperAdmin' ? '/superadmin/businesses'
+      : redirectTo;
+  return <Navigate to={targetPath} replace />;
+}
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
