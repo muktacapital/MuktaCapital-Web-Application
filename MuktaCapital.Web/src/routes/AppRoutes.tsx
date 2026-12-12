@@ -10,6 +10,7 @@ import RoleHome from './RoleHome';
 import BusinessesPage from '../features/superadmin/pages/BusinessesPage';
 import BusinessDetailPage from '../features/superadmin/pages/BusinessDetailPage';
 import BusinessOverviewCard from '../components/BusinessOverviewCard';
+import AdminManagement from '../features/superadmin/pages/adminManagement/pages/AdminManagement';
 
 export default function AppRoutes() {
   return (
@@ -37,7 +38,7 @@ export default function AppRoutes() {
               <Route path="businesses/:businessId" element={<BusinessDetailPage />} />
               <Route path="tenants" element={<PlaceholderPage title="Tenant Management" />} />
               {/* Admin & User Management */}
-              <Route path="adminmanagement" element={<PlaceholderPage title="Admin Management" />} />
+              <Route path="adminmanagement" element={<AdminManagement/>} />
               <Route path="usermanagement" element={<PlaceholderPage title="User Management" />} />
               <Route
                 path="rolepermissions"

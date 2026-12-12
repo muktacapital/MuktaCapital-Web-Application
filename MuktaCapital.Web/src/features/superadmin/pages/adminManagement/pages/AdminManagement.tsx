@@ -1,0 +1,752 @@
+
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Plus,
+  Pencil,
+  CheckCircle,
+  XCircle,
+  X,
+  ShieldCheck,
+  Users,
+  Mail,
+  Lock,
+  Loader2,
+  UserRound,
+  AlertCircle,
+  Check,
+} from "lucide-react";
+
+import {
+  adminManagementApi,
+  type AdminDto,
+  type CreateAdminRequest,
+  type UpdateAdminRequest,
+} from "../api/adminManagement";
+
+type ModalMode = "create" | "edit" | null;
+
+const AdminManagement: React.FC = () => {
+  const [admins, setAdmins] = useState<AdminDto[]>([]);
+  const [modal, setModal] = useState<ModalMode>(null);
+  const [selectedAdmin, setSelectedAdmin] = useState<AdminDto | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    password: "",
+  });
+
+  const resetForm = () => {
+    setForm({
+      fullName: "",
+      email: "",
+      password: "",
+    });
+    setSelectedAdmin(null);
+    setModal(null);
+    setError("");
+  };
+
+  const openCreateModal = () => {
+    setError("");
+    setSuccess("");
+    setForm({
+      fullName: "",
+      email: "",
+      password: "",
+    });
+    setModal("create");
+  };
+
+  const openEditModal = async (admin: AdminDto) => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await adminManagementApi.getById(admin.userId);
+
+      setSelectedAdmin(result);
+
+      setForm({
+        fullName: result.fullName,
+        email: result.email,
+        password: "",
+      });
+
+      setModal("edit");
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Unable to fetch admin details."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+  const fetchAdmins = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await adminManagementApi.list({
+        search: search.trim() || undefined,
+        page,
+        pageSize,
+      });
+
+      setAdmins(result.items);
+      setTotalCount(result.totalCount);
+
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Failed to fetch admins."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [search, page, pageSize]);
+
+  useEffect(() => {
+    fetchAdmins();
+  }, [fetchAdmins]);
+
+  const totalPages = Math.ceil(totalCount / pageSize);
+
+  const startRecord =
+    totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+
+  const endRecord = Math.min(page * pageSize, totalCount);
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    if (form.fullName.trim().length < 2) {
+      setError("Full name must contain at least 2 characters.");
+      return;
+    }
+
+    if (form.password.length < 8 || form.password.length > 128) {
+      setError("Password must be between 8 and 128 characters.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const request: CreateAdminRequest = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      };
+
+      const result = await adminManagementApi.create(request);
+
+      setAdmins((prev) => [...prev, result]);
+
+      setSuccess("Admin created successfully.");
+      resetForm();
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Failed to create admin."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!selectedAdmin) return;
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      const request: UpdateAdminRequest = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+      };
+
+      const result = await adminManagementApi.update(
+        selectedAdmin.userId,
+        request
+      );
+
+      setAdmins((prev) =>
+        prev.map((admin) =>
+          admin.userId === result.userId ? result : admin
+        )
+      );
+      await fetchAdmins();
+      setSuccess("Admin updated successfully.");
+      resetForm();
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Failed to update admin."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (admin: AdminDto) => {
+    const newStatus = !admin.isActive;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to ${newStatus ? "activate" : "deactivate"
+      } this admin?`
+    );
+
+    if (!confirmed) return;
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const result = await adminManagementApi.setStatus(
+        admin.userId,
+        { isActive: newStatus }
+      );
+
+      setAdmins((prev) =>
+        prev.map((item) =>
+          item.userId === result.userId ? result : item
+        )
+      );
+       await fetchAdmins();
+      setSuccess(
+        `Admin ${newStatus ? "activated" : "deactivated"} successfully.`
+      );
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message || "Unable to update admin status."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+
+      <div className="mx-auto max-w-7xl">
+
+        {/* Header */}
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <div className="rounded-lg bg-indigo-100 p-2 text-indigo-600">
+                <ShieldCheck size={22} />
+              </div>
+
+              <span className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                Administration
+              </span>
+            </div>
+
+            <h3 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Admin Management
+            </h3>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Manage business administrators
+            </p>
+          </div>
+
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 active:scale-95"
+          >
+            <Plus size={19} />
+            Create Admin
+          </button>
+
+        </div>
+
+        {/* Alerts */}
+        {success && (
+          <div className="mb-5 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+            <CheckCircle size={20} />
+            {success}
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+            <AlertCircle size={20} />
+            {error}
+          </div>
+        )}
+
+        {/* Admin Table */}
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5 sm:px-6">
+
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+                <Users size={20} />
+              </div>
+
+              <div>
+                <h5 className="font-bold text-slate-900">
+                  Administrators
+                </h5>
+
+                <p className="text-xs text-slate-500">
+                  Manage all admin accounts
+                </p>
+              </div>
+            </div>
+
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+              {admins.length} Admins
+            </span>
+
+          </div>
+
+          <div className="overflow-x-auto">
+            <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+
+              <input
+                type="text"
+                placeholder="Search by name or email..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-500 sm:max-w-sm"
+              />
+
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+              >
+                <option value={5}>5 per page</option>
+                <option value={10}>10 per page</option>
+                <option value={20}>20 per page</option>
+                <option value={50}>50 per page</option>
+              </select>
+
+            </div>
+
+            <table className="w-full min-w-[750px] text-left">
+
+              <thead className="bg-slate-50">
+                <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+
+                  <th className="px-6 py-4">Full Name</th>
+                  <th className="px-6 py-4">Email</th>
+                  <th className="px-6 py-4">Role</th>
+                  <th className="px-6 py-4">Status</th>
+                  <th className="px-6 py-4">Created Date</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
+
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-100">
+
+                {admins.length === 0 ? (
+
+                  <tr>
+                    <td colSpan={6} className="px-6 py-16 text-center">
+
+                      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <Users size={30} />
+                      </div>
+
+                      <h6 className="font-semibold text-slate-700">
+                        No admins available
+                      </h6>
+
+                      <p className="mt-1 text-sm text-slate-400">
+                        Create an admin to get started.
+                      </p>
+
+                    </td>
+                  </tr>
+
+                ) : (
+
+                  admins.map((admin) => (
+
+                    <tr
+                      key={admin.userId}
+                      className="transition hover:bg-slate-50"
+                    >
+
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
+                            {admin.fullName.charAt(0).toUpperCase()}
+                          </div>
+
+                          <span className="font-semibold text-slate-800">
+                            {admin.fullName}
+                          </span>
+
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4 text-sm text-slate-600">
+                        {admin.email}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                          {admin.role}
+                        </span>
+                      </td>
+
+                      <td className="px-6 py-4">
+
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${admin.isActive
+                            ? "bg-green-50 text-green-700"
+                            : "bg-red-50 text-red-700"
+                            }`}
+                        >
+
+                          {admin.isActive ? (
+                            <CheckCircle size={13} />
+                          ) : (
+                            <XCircle size={13} />
+                          )}
+
+                          {admin.isActive ? "Active" : "Inactive"}
+
+                        </span>
+
+                      </td>
+
+                      <td className="px-6 py-4 text-sm text-slate-500">
+                        {new Date(
+                          admin.createdAtUtc
+                        ).toLocaleDateString()}
+                      </td>
+
+                      <td className="px-6 py-4">
+
+                        <div className="flex items-center justify-end gap-2">
+
+                          <button
+                            onClick={() => openEditModal(admin)}
+                            disabled={loading}
+                            title="Edit Admin"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={() => handleStatusChange(admin)}
+                            disabled={loading}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${admin.isActive
+                              ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100"
+                              : "border-green-200 bg-green-50 text-green-600 hover:bg-green-100"
+                              }`}
+                          >
+
+                            {admin.isActive ? (
+                              <XCircle size={14} />
+                            ) : (
+                              <CheckCircle size={14} />
+                            )}
+
+                            {admin.isActive ? "Deactivate" : "Activate"}
+
+                          </button>
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+
+                  ))
+
+                )}
+
+              </tbody>
+
+            </table>
+            <div className="flex flex-col gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+
+              <p className="text-sm text-slate-500">
+                Showing {startRecord} to {endRecord} of {totalCount} admins
+              </p>
+
+              <div className="flex items-center gap-2">
+
+                <button
+                  disabled={page <= 1 || loading}
+                  onClick={() => setPage((prev) => prev - 1)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
+
+                <span className="rounded-lg bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-600">
+                  {page} / {totalPages || 1}
+                </span>
+
+                <button
+                  disabled={page >= totalPages || loading}
+                  onClick={() => setPage((prev) => prev + 1)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* Create / Edit Modal */}
+      {modal && (
+
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm">
+
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+
+              <div className="flex items-center gap-3">
+
+                <div className="rounded-xl bg-indigo-100 p-2.5 text-indigo-600">
+                  {modal === "create" ? (
+                    <Plus size={22} />
+                  ) : (
+                    <Pencil size={22} />
+                  )}
+                </div>
+
+                <div>
+                  <h5 className="text-lg font-bold text-slate-900">
+                    {modal === "create"
+                      ? "Create New Admin"
+                      : "Update Admin"}
+                  </h5>
+
+                  <p className="text-xs text-slate-500">
+                    {modal === "create"
+                      ? "Add a new administrator account"
+                      : "Update administrator information"}
+                  </p>
+                </div>
+
+              </div>
+
+              <button
+                onClick={resetForm}
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={21} />
+              </button>
+
+            </div>
+
+            <form
+              onSubmit={
+                modal === "create"
+                  ? handleCreate
+                  : handleUpdate
+              }
+            >
+
+              <div className="space-y-5 p-6">
+
+                {/* Modal Error */}
+                {error && (
+                  <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                    <AlertCircle size={18} />
+                    {error}
+                  </div>
+                )}
+
+                {/* Full Name */}
+                <div>
+
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    Full Name
+                  </label>
+
+                  <div className="relative">
+
+                    <UserRound
+                      size={18}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      type="text"
+                      name="fullName"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                      placeholder="Enter full name"
+                      value={form.fullName}
+                      onChange={handleChange}
+                      minLength={2}
+                      maxLength={200}
+                      required
+                    />
+
+                  </div>
+
+                </div>
+
+                {/* Email */}
+                <div>
+
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    Email Address
+                  </label>
+
+                  <div className="relative">
+
+                    <Mail
+                      size={18}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      type="email"
+                      name="email"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                      placeholder="admin@example.com"
+                      value={form.email}
+                      onChange={handleChange}
+                      maxLength={256}
+                      required
+                    />
+
+                  </div>
+
+                </div>
+
+                {/* Password */}
+                {modal === "create" && (
+
+                  <div>
+
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Password
+                    </label>
+
+                    <div className="relative">
+
+                      <Lock
+                        size={18}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+
+                      <input
+                        type="password"
+                        name="password"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                        placeholder="Enter password"
+                        value={form.password}
+                        onChange={handleChange}
+                        minLength={8}
+                        maxLength={128}
+                        autoComplete="new-password"
+                        required
+                      />
+
+                    </div>
+
+                    <p className="mt-2 text-xs text-slate-400">
+                      Password must be 8-128 characters.
+                    </p>
+
+                  </div>
+
+                )}
+
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
+
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  disabled={loading}
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+
+                  {loading ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" />
+                      Please wait...
+                    </>
+                  ) : (
+                    <>
+                      <Check size={17} />
+                      {modal === "create"
+                        ? "Create Admin"
+                        : "Save Changes"}
+                    </>
+                  )}
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+  );
+};
+
+export default AdminManagement;
