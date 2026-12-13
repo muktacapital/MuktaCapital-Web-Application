@@ -11,6 +11,10 @@ import BusinessesPage from '../features/superadmin/pages/BusinessesPage';
 import BusinessDetailPage from '../features/superadmin/pages/BusinessDetailPage';
 import BusinessOverviewCard from '../components/BusinessOverviewCard';
 import AdminManagement from '../features/superadmin/pages/adminManagement/pages/AdminManagement';
+import AdminStrategies from '../features/admin/page/AdminStrategies';
+import StrategyTest from '../features/admin/page/StrategyTest';
+import StrategyApprovals from '../features/superadmin/pages/SuperAdminStrategies/pages/StrategyApprovals';
+import SuperAdminStrategies from '../features/superadmin/pages/SuperAdminStrategies/pages/SuperAdminStrategies';
 
 export default function AppRoutes() {
   return (
@@ -38,7 +42,7 @@ export default function AppRoutes() {
               <Route path="businesses/:businessId" element={<BusinessDetailPage />} />
               <Route path="tenants" element={<PlaceholderPage title="Tenant Management" />} />
               {/* Admin & User Management */}
-              <Route path="adminmanagement" element={<AdminManagement/>} />
+              <Route path="adminmanagement" element={<AdminManagement />} />
               <Route path="usermanagement" element={<PlaceholderPage title="User Management" />} />
               <Route
                 path="rolepermissions"
@@ -47,6 +51,17 @@ export default function AppRoutes() {
               <Route
                 path="kyc"
                 element={<PlaceholderPage title="KYC Management" />}
+              />
+              {/* Strategy Management */}
+              <Route path="strategies" element={<SuperAdminStrategies />} />
+              <Route path="strategiesapproval" element={<StrategyApprovals />} />
+              <Route
+                path="strategymarketplace"
+                element={<PlaceholderPage title="Strategy Marketplace" />}
+              />
+              <Route
+                path="strategymarketplace"
+                element={<PlaceholderPage title="Strategy Marketplace" />}
               />
 
               {/* Broker Management */}
@@ -63,19 +78,7 @@ export default function AppRoutes() {
                 element={<PlaceholderPage title="Broker API Logs" />}
               />
 
-              {/* Strategy Management */}
-              <Route
-                path="strategies"
-                element={<PlaceholderPage title="Strategy Management" />}
-              />
-              <Route
-                path="strategiesapproval"
-                element={<PlaceholderPage title="Strategy Approval" />}
-              />
-              <Route
-                path="strategymarketplace"
-                element={<PlaceholderPage title="Strategy Marketplace" />}
-              />
+
 
               {/* Trading Management */}
               <Route
@@ -196,16 +199,16 @@ export default function AppRoutes() {
               />
             </Route>
           </Route>
-         
+
           {/* Admin (aur sirf Admin) */}
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Admin]} />}>
             <Route path="/admin">
               <Route index element={<Navigate to="dashboard" replace />} />
               {/* Dashboard */}
-              <Route  path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />}/>                      
+              <Route path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />} />
               {/* Users */}
-              <Route  path="users" element={<PlaceholderPage title="User Management" />}/>          
-              <Route  path="kyc" element={<PlaceholderPage title="KYC Management" />} />
+              <Route path="users" element={<PlaceholderPage title="User Management" />} />
+              <Route path="kyc" element={<PlaceholderPage title="KYC Management" />} />
               {/* Brokers */}
               <Route
                 path="brokers"
@@ -221,14 +224,9 @@ export default function AppRoutes() {
               />
 
               {/* Strategies */}
-              <Route
-                path="strategies"
-                element={<PlaceholderPage title="Strategy Management" />}
-              />
-              <Route
-                path="strategyassignment"
-                element={<PlaceholderPage title="Strategy Assignment" />}
-              />
+              <Route path="strategies" element={<AdminStrategies />} />
+              <Route path="strategies/test" element={<StrategyTest />} />
+              <Route path="strategies/:id/test" element={<StrategyTest />} />
               <Route
                 path="strategylogs"
                 element={<PlaceholderPage title="Strategy Logs" />}
