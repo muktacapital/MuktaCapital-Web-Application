@@ -35,7 +35,7 @@ export const getApprovedStrategy = async (id: string): Promise<TraderStrategy> =
 
 export const testApprovedStrategy = async (
   id: string,
-  body: StrategyTestRequest,
+  body: StrategyTestRequest, 
 ): Promise<StrategyTestResult> => {
   const { data } = await api.post<StrategyTestResult>(`${BASE}/${id}/test`, body, {
     timeout: TEST_TIMEOUT_MS,

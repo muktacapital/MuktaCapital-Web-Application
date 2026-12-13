@@ -1,5 +1,5 @@
-import { ChevronDown, LogOut, Menu, TrendingUp, User, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ChevronDown, LogOut, Menu, Search, SearchX, TrendingUp, User, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import type { MenuSection } from './menuConfig';
@@ -15,15 +15,18 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 interface MenuGroupProps {
   section: MenuSection;
   onNavigate?: () => void;
+  /** Search chal rahi ho to group hamesha khula dikhe (match chhupe nahi) */
+  forceOpen?: boolean;
 }
 
-function MenuGroup({ section, onNavigate }: MenuGroupProps) {
+function MenuGroup({ section, onNavigate, forceOpen = false }: MenuGroupProps) {
   const { pathname } = useLocation();
   const containsActivePage = section.items.some((item) => pathname.startsWith(item.to));
   const isCollapsible = Boolean(section.title);
   const [open, setOpen] = useState(section.defaultOpen ?? containsActivePage);
 
-  const showItems = !isCollapsible || open;
+  const isOpen = open || forceOpen;
+  const showItems = !isCollapsible || isOpen;
 
   return (
     <div>
@@ -31,12 +34,12 @@ function MenuGroup({ section, onNavigate }: MenuGroupProps) {
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
+          aria-expanded={isOpen}
           className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
         >
           {section.title}
           <ChevronDown
-            className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
         </button>
@@ -66,10 +69,48 @@ interface SidebarContentProps {
 function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarContentProps) {
   const { user, logout, supportSession } = useAuth();
   const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+
+  const term = query.trim().toLowerCase();
+
+  // Search: module ke naam se match. Section ka title match ho to us section ke saare modules dikhte hain.
+  const visibleSections = useMemo(() => {
+    if (!term) return sections;
+
+    return sections
+      .map((section) => {
+        const titleMatches = section.title?.toLowerCase().includes(term) ?? false;
+        const items = titleMatches
+          ? section.items
+          : section.items.filter((item) => item.label.toLowerCase().includes(term));
+        return { ...section, items };
+      })
+      .filter((section) => section.items.length > 0);
+  }, [sections, term]);
 
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
+  };
+
+  const clearSearch = () => setQuery('');
+
+  // Enter: pehle match par chale jao. Esc: search saaf.
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      clearSearch();
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      const first = visibleSections[0]?.items[0];
+      if (first) {
+        navigate(first.to);
+        clearSearch();
+        onNavigate?.();
+      }
+    }
   };
 
   return (
@@ -100,14 +141,52 @@ function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarCon
         )}
       </div>
 
+      {/* Module search */}
+      <div className="shrink-0 px-3 pt-3">
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search modules"
+            aria-label="Search modules"
+            autoComplete="off"
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
       <nav aria-label={`${panelName} navigation`} className="flex-1 space-y-3 overflow-y-auto p-3">
-        {sections.map((section, index) => (
+        {visibleSections.map((section, index) => (
           <MenuGroup
             key={section.title ?? `main-${index}`}
             section={section}
             onNavigate={onNavigate}
+            forceOpen={Boolean(term)}
           />
         ))}
+
+        {term && visibleSections.length === 0 && (
+          <div className="flex flex-col items-center gap-2 px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <SearchX className="size-6" aria-hidden="true" />
+            <p>No modules match “{query.trim()}”.</p>
+          </div>
+        )}
       </nav>
 
       <div className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">

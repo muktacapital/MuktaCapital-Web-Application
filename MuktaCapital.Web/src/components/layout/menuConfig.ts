@@ -140,6 +140,7 @@ export const ADMIN_MENU: readonly MenuItem[] = [
 export const TRADER_MENU: readonly MenuItem[] = [
   { to: '/trader/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/trader/strategies', label: 'Strategies', icon: TrendingUp },
+   { to: '/trader/my-strategies', label: 'My Strategies', icon: TrendingUp },
   { to: '/trader/backtest', label: 'Backtest', icon: FlaskConical },
   { to: '/trader/orders', label: 'Orders', icon: ListChecks },
   { to: '/trader/portfolio', label: 'Portfolio', icon: Wallet },
@@ -161,8 +162,8 @@ export const SUPER_ADMIN_SECTIONS: readonly MenuSection[] = [{ items: PLATFORM_M
 // Admin (ya business mein enter kiya hua Super Admin): apna menu + Trader aur Viewer ke pages
 export const ADMIN_SECTIONS: readonly MenuSection[] = [
   { items: ADMIN_MENU },
-  { title: 'Trader Panel', items: TRADER_MENU },
-  { title: 'Viewer Panel', items: VIEWER_MENU },
+ // { title: 'Trader Panel', items: TRADER_MENU },
+  //{ title: 'Viewer Panel', items: VIEWER_MENU },
 ];
 
 export const TRADER_SECTIONS: readonly MenuSection[] = [{ items: TRADER_MENU }];

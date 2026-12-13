@@ -15,6 +15,8 @@ import AdminStrategies from '../features/admin/page/AdminStrategies';
 import StrategyTest from '../features/admin/page/StrategyTest';
 import StrategyApprovals from '../features/superadmin/pages/SuperAdminStrategies/pages/StrategyApprovals';
 import SuperAdminStrategies from '../features/superadmin/pages/SuperAdminStrategies/pages/SuperAdminStrategies';
+import ApprovedStrategies from '../features/Trader/pages/ApprovedStrategies';
+import MyStrategies from '../features/Trader/pages/MyStrategies';
 
 export default function AppRoutes() {
   return (
@@ -322,7 +324,8 @@ export default function AppRoutes() {
             <Route path="/trader">
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<BusinessOverviewCard title="Trader Dashboard" />} />   {/* /trader */}
-              <Route path="strategies" element={<PlaceholderPage title="Strategies" />} />
+              <Route path="strategies" element={<ApprovedStrategies />} />
+              <Route path="my-strategies" element={<MyStrategies />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
