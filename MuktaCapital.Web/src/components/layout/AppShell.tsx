@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import type { MenuSection } from './menuConfig';
 import SupportSessionBanner from './SupportSessionBanner';
+import ThemeToggle from './ThemeToggle';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -276,6 +277,7 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
             </p>
 
             <div className="ml-auto flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <ThemeToggle />
               <span className="hidden sm:inline">{user?.fullName}</span>
               <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                 {user?.role}

@@ -2,6 +2,7 @@
 // Super Admin aur Trader ke pages ke shared hisse: StatusBadge, StrategyInfo, StrategyTestPanel
 // Test result mein lightweight-charts (v5): candlestick + trade markers + equity curve,
 // hover (computer) ya tap (mobile) par candle ki date aur OHLC dikhti hai.
+// Dark mode: classes ke saath chart ke rang bhi theme ke hisaab se badalte hain.
 //
 // Install:  npm i lightweight-charts
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -29,11 +30,18 @@ import { parseCandlesCsv, type CandleInput, type StrategyTestRequest, type Strat
 // HELPERS
 // ======================================================
 
+const GOOD_TEXT = 'text-emerald-600 dark:text-emerald-400';
+const BAD_TEXT = 'text-rose-600 dark:text-rose-400';
+
 const STATUS_STYLE: Record<string, string> = {
-  [STRATEGY_STATUS.Draft]: 'bg-slate-100 text-slate-700 ring-slate-200',
-  [STRATEGY_STATUS.PendingApproval]: 'bg-amber-50 text-amber-800 ring-amber-200',
-  [STRATEGY_STATUS.Approved]: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  [STRATEGY_STATUS.Rejected]: 'bg-rose-50 text-rose-800 ring-rose-200',
+  [STRATEGY_STATUS.Draft]:
+    'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
+  [STRATEGY_STATUS.PendingApproval]:
+    'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
+  [STRATEGY_STATUS.Approved]:
+    'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
+  [STRATEGY_STATUS.Rejected]:
+    'bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30',
 };
 
 export const statusLabel = (s: string) => (s === STRATEGY_STATUS.PendingApproval ? 'Pending approval' : s);
@@ -58,6 +66,23 @@ const toNumberOrNull = (v: string): number | null => {
   return Number.isNaN(n) ? NaN : n;
 };
 
+/** <html> par "dark" class hai ya nahi, aur badalne par apne aap update (header ke toggle se) */
+function useIsDark(): boolean {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setDark(root.classList.contains('dark'));
+    update();
+
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return dark;
+}
+
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span
@@ -77,8 +102,8 @@ export function StatusBadge({ status }: { status: string }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs text-slate-500">{label}</p>
-      <div className="mt-0.5 text-sm text-slate-900">{children}</div>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <div className="mt-0.5 text-sm text-slate-900 dark:text-slate-100">{children}</div>
     </div>
   );
 }
@@ -112,15 +137,15 @@ export function StrategyInfo({ s }: { s: StrategyDetail }) {
       )}
 
       <div>
-        <p className="mb-1 text-xs text-slate-500">Parameters</p>
+        <p className="mb-1 text-xs text-slate-500 dark:text-slate-400">Parameters</p>
         {params.length === 0 ? (
-          <p className="text-sm text-slate-500">No parameters.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">No parameters.</p>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {params.map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-slate-50 px-3 py-2">
-                <p className="text-xs text-slate-500">{k}</p>
-                <p className="text-sm font-medium text-slate-900">{String(v)}</p>
+              <div key={k} className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/60">
+                <p className="text-xs text-slate-500 dark:text-slate-400">{k}</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{String(v)}</p>
               </div>
             ))}
           </div>
@@ -128,15 +153,17 @@ export function StrategyInfo({ s }: { s: StrategyDetail }) {
       </div>
 
       {s.reviewComment && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-          <p className="text-xs text-slate-500">Last review comment</p>
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Last review comment</p>
           <p className="whitespace-pre-wrap">{s.reviewComment}</p>
         </div>
       )}
 
       <div
         className={`flex items-center gap-2 rounded-lg p-3 text-sm ${
-          tested ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
+          tested
+            ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
+            : 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'
         }`}
       >
         {tested ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
@@ -217,20 +244,22 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
   };
 
   const input =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200';
-  const label = 'mb-1 block text-xs font-medium text-slate-600';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
+  const label = 'mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400';
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 p-4">
-      <p className="text-sm font-medium text-slate-800">Run a test</p>
+    <div className="space-y-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+      <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Run a test</p>
 
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm sm:w-72">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm dark:bg-slate-800 sm:w-72">
         {(['csv', 'saved'] as const).map((s) => (
           <button
             key={s}
             onClick={() => setSource(s)}
             className={`rounded-md py-1.5 font-medium transition ${
-              source === s ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+              source === s
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100'
+                : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             {s === 'csv' ? 'Paste candles' : 'Saved market data'}
@@ -310,6 +339,12 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
 const UP = '#059669';
 const DOWN = '#e11d48';
 
+// Chart ke rang light aur dark ke liye (background modal ke rang se match karta hai)
+const CHART_THEME = {
+  light: { bg: '#ffffff', text: '#475569', grid: '#f1f5f9', border: '#e2e8f0', startLine: '#94a3b8' },
+  dark: { bg: '#0f172a', text: '#94a3b8', grid: '#1e293b', border: '#334155', startLine: '#64748b' },
+} as const;
+
 // Chart time UTC seconds mein chalta hai. Bharat ke liye +5:30 jod diya, taaki axis aur tooltip IST dikhayein.
 // UTC dikhana ho to 0 kar do.
 const CHART_TZ_OFFSET_SECONDS = 19_800;
@@ -327,17 +362,19 @@ const formatChartTime = (t: number): string =>
     hour12: false,
   });
 
-function makeChart(el: HTMLElement): IChartApi {
+function makeChart(el: HTMLElement, dark: boolean): IChartApi {
+  const c = dark ? CHART_THEME.dark : CHART_THEME.light;
+
   return createChart(el, {
     autoSize: true, // parent (modal) ki width ke saath apne aap badalta hai
     layout: {
-      background: { type: ColorType.Solid, color: '#ffffff' },
-      textColor: '#475569',
+      background: { type: ColorType.Solid, color: c.bg },
+      textColor: c.text,
       fontSize: 11,
     },
-    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
-    rightPriceScale: { borderColor: '#e2e8f0' },
-    timeScale: { borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false },
+    grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
+    rightPriceScale: { borderColor: c.border },
+    timeScale: { borderColor: c.border, timeVisible: true, secondsVisible: false },
     crosshair: { mode: CrosshairMode.Normal },
     // Mobile: seedha upar-neeche swipe se page scroll ho, chart nahi
     handleScroll: { vertTouchDrag: false },
@@ -381,6 +418,7 @@ function buildHover(rows: CandleRow[], idx: number, events: Map<number, TradeEve
 
 function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: StrategyTestTrade[] }) {
   const ref = useRef<HTMLDivElement>(null);
+  const dark = useIsDark();
   const [hover, setHover] = useState<HoverInfo | null>(null);
   // Mouse chart se bahar jaye to aakhri candle par wapas (container ke mouseleave se)
   const resetRef = useRef<(() => void) | null>(null);
@@ -454,7 +492,7 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
     const { rows, events, markers } = prepared;
     if (!el || rows.length === 0) return;
 
-    const chart = makeChart(el);
+    const chart = makeChart(el, dark);
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: UP,
@@ -513,10 +551,11 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
       resetRef.current = null;
       chart.remove();
     };
-  }, [prepared]);
+    // dark badalne par chart naye rang ke saath dobara banta hai
+  }, [prepared, dark]);
 
   const up = hover ? hover.close >= hover.open : true;
-  const color = up ? 'text-emerald-600' : 'text-rose-600';
+  const color = up ? GOOD_TEXT : BAD_TEXT;
 
   // Info bar ki height hamesha fixed (68px) aur har row ek line: content badalne par chart kabhi nahi hilta
   const rowClass =
@@ -524,38 +563,44 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
 
   return (
     <div>
-      <div className="mb-2 h-[68px] overflow-hidden rounded-lg bg-slate-50 px-3 py-2 text-xs">
+      <div className="mb-2 h-[68px] overflow-hidden rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
         {hover && (
           <>
             <div className={rowClass}>
-              <span className="shrink-0 font-medium text-slate-900">{formatChartTime(hover.time)}</span>
-              <span className="shrink-0 text-slate-500">
+              <span className="shrink-0 font-medium text-slate-900 dark:text-slate-100">
+                {formatChartTime(hover.time)}
+              </span>
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
                 O <span className={color}>{inr(hover.open)}</span>
               </span>
-              <span className="shrink-0 text-slate-500">
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
                 H <span className={color}>{inr(hover.high)}</span>
               </span>
-              <span className="shrink-0 text-slate-500">
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
                 L <span className={color}>{inr(hover.low)}</span>
               </span>
-              <span className="shrink-0 text-slate-500">
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
                 C <span className={color}>{inr(hover.close)}</span>
               </span>
               <span className={`shrink-0 ${color}`}>
                 {hover.changePct >= 0 ? '+' : ''}
                 {hover.changePct.toFixed(2)}%
               </span>
-              <span className="shrink-0 text-slate-500">Vol {hover.volume.toLocaleString('en-IN')}</span>
+              <span className="shrink-0 text-slate-500 dark:text-slate-400">
+                Vol {hover.volume.toLocaleString('en-IN')}
+              </span>
             </div>
             <div className={`mt-1 ${rowClass} gap-x-2`}>
               {hover.events.length === 0 ? (
-                <span className="shrink-0 text-slate-400">No trade on this candle</span>
+                <span className="shrink-0 text-slate-400 dark:text-slate-500">No trade on this candle</span>
               ) : (
                 hover.events.map((ev, i) => (
                   <span
                     key={i}
                     className={`shrink-0 rounded-md px-2 py-0.5 font-medium ${
-                      ev.kind === 'Buy' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      ev.kind === 'Buy'
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                        : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'
                     }`}
                   >
                     Trade #{ev.index + 1} · {ev.kind.toUpperCase()} {ev.trade.quantity} @{' '}
@@ -577,7 +622,7 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
       <div
         ref={ref}
         onMouseLeave={() => resetRef.current?.()}
-        className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-200"
+        className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700"
       />
     </div>
   );
@@ -596,6 +641,7 @@ interface EquityPoint {
 
 function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; initialCapital: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  const dark = useIsDark();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const points = useMemo<EquityPoint[]>(() => {
@@ -625,7 +671,7 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
     const el = ref.current;
     if (!el || points.length === 0) return;
 
-    const chart = makeChart(el);
+    const chart = makeChart(el, dark);
     const finalUp = points[points.length - 1].value >= initialCapital;
 
     const line = chart.addSeries(LineSeries, {
@@ -636,7 +682,7 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
     line.setData(points.map((p) => ({ time: p.time as UTCTimestamp, value: p.value })));
     line.createPriceLine({
       price: initialCapital,
-      color: '#94a3b8',
+      color: dark ? CHART_THEME.dark.startLine : CHART_THEME.light.startLine,
       lineWidth: 1,
       lineStyle: LineStyle.Dashed,
       axisLabelVisible: false,
@@ -654,7 +700,7 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
     });
 
     return () => chart.remove();
-  }, [points, initialCapital]);
+  }, [points, initialCapital, dark]);
 
   if (points.length === 0) return null;
 
@@ -662,17 +708,18 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
 
   return (
     <div>
-      <p className="mb-1 text-sm font-medium text-slate-800">Capital after each trade</p>
-      <div className="mb-2 flex h-9 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-lg bg-slate-50 px-3 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <p className="mb-1 text-sm font-medium text-slate-800 dark:text-slate-200">Capital after each trade</p>
+      <div className="mb-2 flex h-9 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-lg bg-slate-50 px-3 text-xs dark:bg-slate-800/60 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {p && (
           <>
-            <span className="shrink-0 font-medium text-slate-900">{p.label}</span>
-            <span className="shrink-0 text-slate-500">{formatChartTime(p.time)}</span>
-            <span className="shrink-0 text-slate-500">
-              Capital <span className="font-medium text-slate-900">₹{inr(p.value)}</span>
+            <span className="shrink-0 font-medium text-slate-900 dark:text-slate-100">{p.label}</span>
+            <span className="shrink-0 text-slate-500 dark:text-slate-400">{formatChartTime(p.time)}</span>
+            <span className="shrink-0 text-slate-500 dark:text-slate-400">
+              Capital{' '}
+              <span className="font-medium text-slate-900 dark:text-slate-100">₹{inr(p.value)}</span>
             </span>
             {p.pnl !== null && (
-              <span className={`shrink-0 ${p.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span className={`shrink-0 ${p.pnl >= 0 ? GOOD_TEXT : BAD_TEXT}`}>
                 P&amp;L {p.pnl >= 0 ? '+' : ''}
                 {inr(p.pnl)}
               </span>
@@ -683,7 +730,7 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
       <div
         ref={ref}
         onMouseLeave={() => setHoverIdx(points.length - 1)}
-        className="h-[170px] w-full overflow-hidden rounded-lg border border-slate-200"
+        className="h-[170px] w-full overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700"
       />
     </div>
   );
@@ -700,34 +747,35 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
 export function TestResultView({
   r,
   candles,
-  className = 'border-t border-slate-100 pt-4',
+  className = 'border-t border-slate-100 pt-4 dark:border-slate-800',
 }: {
   r: StrategyTestResult;
   candles: CandleInput[] | null;
   className?: string;
 }) {
   const profit = r.totalPnl >= 0;
-  const tone = (good: boolean) => (good ? 'text-emerald-600' : 'text-rose-600');
+  const tone = (good: boolean) => (good ? GOOD_TEXT : BAD_TEXT);
+  const plain = 'text-slate-900 dark:text-slate-100';
 
   const stats = [
     { label: 'Total P&L', value: `₹${inr(r.totalPnl)}`, cls: tone(profit) },
     { label: 'Return', value: `${r.returnPercent.toFixed(2)}%`, cls: tone(profit) },
-    { label: 'Max drawdown', value: `${r.maxDrawdownPercent.toFixed(2)}%`, cls: 'text-rose-600' },
-    { label: 'Trades', value: String(r.totalTrades), cls: 'text-slate-900' },
-    { label: 'Win rate', value: `${r.winRatePercent.toFixed(1)}%`, cls: 'text-slate-900' },
-    { label: 'Candles', value: r.candleCount.toLocaleString('en-IN'), cls: 'text-slate-900' },
+    { label: 'Max drawdown', value: `${r.maxDrawdownPercent.toFixed(2)}%`, cls: BAD_TEXT },
+    { label: 'Trades', value: String(r.totalTrades), cls: plain },
+    { label: 'Win rate', value: `${r.winRatePercent.toFixed(1)}%`, cls: plain },
+    { label: 'Candles', value: r.candleCount.toLocaleString('en-IN'), cls: plain },
   ];
 
   return (
     <div className={`space-y-4 ${className}`}>
-      <p className="text-sm text-slate-600">
-        <span className="font-medium text-slate-900">{r.strategyName}</span> on {r.symbol}
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        <span className="font-medium text-slate-900 dark:text-slate-100">{r.strategyName}</span> on {r.symbol}
       </p>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-lg bg-slate-50 p-3">
-            <p className="text-xs text-slate-500">{s.label}</p>
+          <div key={s.label} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
+            <p className="text-xs text-slate-500 dark:text-slate-400">{s.label}</p>
             <p className={`mt-0.5 text-base font-semibold ${s.cls}`}>{s.value}</p>
           </div>
         ))}
@@ -736,16 +784,16 @@ export function TestResultView({
       {candles && candles.length > 0 ? (
         <PriceChart candles={candles} trades={r.trades} />
       ) : (
-        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+        <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
           The candle chart shows when you use “Paste candles”. With saved market data, only the capital chart is shown.
         </p>
       )}
 
       <EquityChart trades={r.trades} initialCapital={r.initialCapital} />
 
-      <div className="max-h-64 overflow-auto rounded-lg border border-slate-200">
-        <table className="min-w-full divide-y divide-slate-100 text-xs">
-          <thead className="sticky top-0 bg-slate-50 text-left font-medium text-slate-500">
+      <div className="max-h-64 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <table className="min-w-full divide-y divide-slate-100 text-xs text-slate-800 dark:divide-slate-800 dark:text-slate-200">
+          <thead className="sticky top-0 bg-slate-50 text-left font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             <tr>
               <th className="px-3 py-2">#</th>
               <th className="px-3 py-2">Entry</th>
@@ -756,20 +804,20 @@ export function TestResultView({
               <th className="px-3 py-2 text-right">P&amp;L</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {r.trades.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-slate-500">
+                <td colSpan={7} className="px-3 py-6 text-center text-slate-500 dark:text-slate-400">
                   No trades on this data.
                 </td>
               </tr>
             )}
             {r.trades.map((t, i) => (
               <tr key={i}>
-                <td className="px-3 py-1.5 text-slate-400">{i + 1}</td>
-                <td className="px-3 py-1.5 text-slate-600">{formatDateTime(t.entryTimeUtc)}</td>
+                <td className="px-3 py-1.5 text-slate-400 dark:text-slate-500">{i + 1}</td>
+                <td className="px-3 py-1.5 text-slate-600 dark:text-slate-400">{formatDateTime(t.entryTimeUtc)}</td>
                 <td className="px-3 py-1.5 text-right">{inr(t.entryPrice)}</td>
-                <td className="px-3 py-1.5 text-slate-600">{formatDateTime(t.exitTimeUtc)}</td>
+                <td className="px-3 py-1.5 text-slate-600 dark:text-slate-400">{formatDateTime(t.exitTimeUtc)}</td>
                 <td className="px-3 py-1.5 text-right">{inr(t.exitPrice)}</td>
                 <td className="px-3 py-1.5 text-right">{t.quantity}</td>
                 <td className={`px-3 py-1.5 text-right font-medium ${tone(t.pnl >= 0)}`}>

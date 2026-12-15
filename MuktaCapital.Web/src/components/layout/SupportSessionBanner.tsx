@@ -12,7 +12,7 @@ const formatRemaining = (ms: number): string => {
 };
 
 export default function SupportSessionBanner() {
-  const { supportSession, supportStack, superAdminName, endSupportSession, exitSupportSessions } =useAuth();
+  const { supportSession, supportStack, superAdminName, endSupportSession, exitSupportSessions } = useAuth();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
   const leavingRef = useRef(false);
@@ -57,7 +57,7 @@ export default function SupportSessionBanner() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-2 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950"
+      className="flex flex-wrap items-center justify-between gap-2 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950 dark:bg-amber-900 dark:text-amber-100"
     >
       <span className="flex flex-wrap items-center gap-x-1.5">
         <Eye className="size-4" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function SupportSessionBanner() {
           <button
             type="button"
             onClick={() => void backToBusiness()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-amber-950 px-3 py-1 hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-950 px-3 py-1 hover:bg-amber-400 dark:border-amber-200 dark:hover:bg-amber-800"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to business
@@ -91,7 +91,7 @@ export default function SupportSessionBanner() {
         <button
           type="button"
           onClick={() => void exitToSuperAdmin()}
-          className="inline-flex items-center gap-1.5 rounded-md bg-amber-950 px-3 py-1 text-amber-50 hover:bg-amber-900"
+          className="inline-flex items-center gap-1.5 rounded-md bg-amber-950 px-3 py-1 text-amber-50 hover:bg-amber-900 dark:bg-amber-100 dark:text-amber-950 dark:hover:bg-amber-200"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Exit
