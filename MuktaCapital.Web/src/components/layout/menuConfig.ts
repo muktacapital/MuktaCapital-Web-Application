@@ -28,7 +28,10 @@ export const PLATFORM_MENU: readonly MenuItem[] = [
   // Business / Tenant Management
   { to: '/superadmin/businesses', label: 'Business Management', icon: Building2 },
   { to: '/superadmin/tenants', label: 'Tenant Management', icon: Network },
-
+// Strategy Management
+  { to: '/superadmin/strategies', label: 'Strategy Management', icon: TrendingUp },
+  { to: '/superadmin/strategiesapproval', label: 'Strategy Approval', icon: BadgeCheck },
+  { to: '/superadmin/strategymarketplace', label: 'Strategy Marketplace', icon: Package },
   // Admin & User Management
   { to: '/superadmin/adminmanagement', label: 'Admin Management', icon: UserCog },
   { to: '/superadmin/usermanagement', label: 'User Management', icon: Users },
@@ -40,10 +43,7 @@ export const PLATFORM_MENU: readonly MenuItem[] = [
   { to: '/superadmin/brokeraccounts', label: 'Broker Accounts', icon: Wallet },
   { to: '/superadmin/brokerlogs', label: 'Broker API Logs', icon: ScrollText },
 
-  // Strategy Management
-  { to: '/superadmin/strategies', label: 'Strategy Management', icon: TrendingUp },
-  { to: '/superadmin/strategiesapproval', label: 'Strategy Approval', icon: BadgeCheck },
-  { to: '/superadmin/strategymarketplace', label: 'Strategy Marketplace', icon: Package },
+  
 
   // Trading Management
   { to: '/superadmin/trading', label: 'Trading Management', icon: Activity },
