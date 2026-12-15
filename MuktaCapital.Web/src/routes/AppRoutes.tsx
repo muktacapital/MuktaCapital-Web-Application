@@ -17,6 +17,7 @@ import StrategyApprovals from '../features/superadmin/pages/SuperAdminStrategies
 import SuperAdminStrategies from '../features/superadmin/pages/SuperAdminStrategies/pages/SuperAdminStrategies';
 import ApprovedStrategies from '../features/Trader/pages/ApprovedStrategies';
 import MyStrategies from '../features/Trader/pages/MyStrategies';
+import UserManagement from '../features/admin/page/UserManagement';
 
 export default function AppRoutes() {
   return (
@@ -209,7 +210,7 @@ export default function AppRoutes() {
               {/* Dashboard */}
               <Route path="dashboard" element={<BusinessOverviewCard title="Admin Dashboard" />} />
               {/* Users */}
-              <Route path="users" element={<PlaceholderPage title="User Management" />} />
+              <Route path="users" element={<UserManagement />} />
               <Route path="kyc" element={<PlaceholderPage title="KYC Management" />} />
               {/* Brokers */}
               <Route

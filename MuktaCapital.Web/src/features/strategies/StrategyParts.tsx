@@ -7,15 +7,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AlertTriangle, CheckCircle2, Loader2, Play } from 'lucide-react';
-import {  CandlestickSeries,  ColorType,  CrosshairMode,
-  HistogramSeries, LineSeries, LineStyle, createChart, createSeriesMarkers, 
-  type IChartApi, type SeriesMarker,type Time,type UTCTimestamp,
+import {
+  CandlestickSeries,
+  ColorType,
+  CrosshairMode,
+  HistogramSeries,
+  LineSeries,
+  LineStyle,
+  createChart,
+  createSeriesMarkers,
+  type IChartApi,
+  type SeriesMarker,
+  type Time,
+  type UTCTimestamp,
 } from 'lightweight-charts';
 import { STRATEGY_STATUS, type StrategyDetail } from '../admin/api/AdminStrategies';
-import { parseCandlesCsv, type CandleInput, type StrategyTestRequest, type StrategyTestResult ,
-  type StrategyTestTrade, } from '../admin/api/StrategyTest';
+import { parseCandlesCsv, type CandleInput, type StrategyTestRequest, type StrategyTestResult, type StrategyTestTrade } from '../admin/api/StrategyTest';
 
 
+// ======================================================
+// HELPERS
+// ======================================================
 
 const STATUS_STYLE: Record<string, string> = {
   [STRATEGY_STATUS.Draft]: 'bg-slate-100 text-slate-700 ring-slate-200',
@@ -370,6 +382,8 @@ function buildHover(rows: CandleRow[], idx: number, events: Map<number, TradeEve
 function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: StrategyTestTrade[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<HoverInfo | null>(null);
+  // Mouse chart se bahar jaye to aakhri candle par wapas (container ke mouseleave se)
+  const resetRef = useRef<(() => void) | null>(null);
 
   const prepared = useMemo(() => {
     // Same time ki duplicate candles hata do aur ascending sort karo (chart ki shart)
@@ -475,51 +489,72 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
 
     const indexByTime = new Map(rows.map((r, i) => [r.time, i] as const));
     const last = rows.length - 1;
-    setHover(buildHover(rows, last, events));
 
-    // Computer par mouse, mobile par tap/ungli: dono isi se aate hain
+    // Wahi candle dobara aaye to state mat badlo (bekaar re-render se chart hilta/blur hota hai)
+    let current = -1;
+    const show = (idx: number) => {
+      if (idx === current) return;
+      current = idx;
+      setHover(buildHover(rows, idx, events));
+    };
+
+    show(last);
+    resetRef.current = () => show(last);
+
+    // Computer par mouse, mobile par tap/ungli: dono isi se aate hain.
+    // Axis ya logo ke upar "candle nahi" milti hai: tab purani candle hi dikhne do (flicker nahi hoga).
     chart.subscribeCrosshairMove((param) => {
-      const idx = param.time === undefined ? undefined : indexByTime.get(Number(param.time));
-      setHover(buildHover(rows, idx ?? last, events));
+      if (param.time === undefined) return;
+      const idx = indexByTime.get(Number(param.time));
+      if (idx !== undefined) show(idx);
     });
 
-    return () => chart.remove();
+    return () => {
+      resetRef.current = null;
+      chart.remove();
+    };
   }, [prepared]);
 
   const up = hover ? hover.close >= hover.open : true;
   const color = up ? 'text-emerald-600' : 'text-rose-600';
 
+  // Info bar ki height hamesha fixed (68px) aur har row ek line: content badalne par chart kabhi nahi hilta
+  const rowClass =
+    'flex h-6 items-center gap-x-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+
   return (
     <div>
-      <div className="mb-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
+      <div className="mb-2 h-[68px] overflow-hidden rounded-lg bg-slate-50 px-3 py-2 text-xs">
         {hover && (
           <>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="font-medium text-slate-900">{formatChartTime(hover.time)}</span>
-              <span className="text-slate-500">
+            <div className={rowClass}>
+              <span className="shrink-0 font-medium text-slate-900">{formatChartTime(hover.time)}</span>
+              <span className="shrink-0 text-slate-500">
                 O <span className={color}>{inr(hover.open)}</span>
               </span>
-              <span className="text-slate-500">
+              <span className="shrink-0 text-slate-500">
                 H <span className={color}>{inr(hover.high)}</span>
               </span>
-              <span className="text-slate-500">
+              <span className="shrink-0 text-slate-500">
                 L <span className={color}>{inr(hover.low)}</span>
               </span>
-              <span className="text-slate-500">
+              <span className="shrink-0 text-slate-500">
                 C <span className={color}>{inr(hover.close)}</span>
               </span>
-              <span className={color}>
+              <span className={`shrink-0 ${color}`}>
                 {hover.changePct >= 0 ? '+' : ''}
                 {hover.changePct.toFixed(2)}%
               </span>
-              <span className="text-slate-500">Vol {hover.volume.toLocaleString('en-IN')}</span>
+              <span className="shrink-0 text-slate-500">Vol {hover.volume.toLocaleString('en-IN')}</span>
             </div>
-            {hover.events.length > 0 && (
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {hover.events.map((ev, i) => (
+            <div className={`mt-1 ${rowClass} gap-x-2`}>
+              {hover.events.length === 0 ? (
+                <span className="shrink-0 text-slate-400">No trade on this candle</span>
+              ) : (
+                hover.events.map((ev, i) => (
                   <span
                     key={i}
-                    className={`rounded-md px-2 py-0.5 font-medium ${
+                    className={`shrink-0 rounded-md px-2 py-0.5 font-medium ${
                       ev.kind === 'Buy' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                     }`}
                   >
@@ -533,13 +568,17 @@ function PriceChart({ candles, trades }: { candles: CandleInput[]; trades: Strat
                       </>
                     )}
                   </span>
-                ))}
-              </div>
-            )}
+                ))
+              )}
+            </div>
           </>
         )}
       </div>
-      <div ref={ref} className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-200" />
+      <div
+        ref={ref}
+        onMouseLeave={() => resetRef.current?.()}
+        className="h-[300px] w-full overflow-hidden rounded-lg border border-slate-200"
+      />
     </div>
   );
 }
@@ -611,7 +650,7 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
 
     chart.subscribeCrosshairMove((param) => {
       const idx = param.time === undefined ? undefined : indexByTime.get(Number(param.time));
-      setHoverIdx(idx ?? last);
+      if (idx !== undefined) setHoverIdx(idx); // axis/logo par purani value hi rahe
     });
 
     return () => chart.remove();
@@ -624,16 +663,16 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
   return (
     <div>
       <p className="mb-1 text-sm font-medium text-slate-800">Capital after each trade</p>
-      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 text-xs">
+      <div className="mb-2 flex h-9 items-center gap-x-4 overflow-x-auto whitespace-nowrap rounded-lg bg-slate-50 px-3 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {p && (
           <>
-            <span className="font-medium text-slate-900">{p.label}</span>
-            <span className="text-slate-500">{formatChartTime(p.time)}</span>
-            <span className="text-slate-500">
+            <span className="shrink-0 font-medium text-slate-900">{p.label}</span>
+            <span className="shrink-0 text-slate-500">{formatChartTime(p.time)}</span>
+            <span className="shrink-0 text-slate-500">
               Capital <span className="font-medium text-slate-900">₹{inr(p.value)}</span>
             </span>
             {p.pnl !== null && (
-              <span className={p.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
+              <span className={`shrink-0 ${p.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                 P&amp;L {p.pnl >= 0 ? '+' : ''}
                 {inr(p.pnl)}
               </span>
@@ -641,7 +680,11 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
           </>
         )}
       </div>
-      <div ref={ref} className="h-[170px] w-full overflow-hidden rounded-lg border border-slate-200" />
+      <div
+        ref={ref}
+        onMouseLeave={() => setHoverIdx(points.length - 1)}
+        className="h-[170px] w-full overflow-hidden rounded-lg border border-slate-200"
+      />
     </div>
   );
 }
@@ -650,7 +693,19 @@ function EquityChart({ trades, initialCapital }: { trades: StrategyTestTrade[]; 
 // RESULT
 // ======================================================
 
-function TestResultView({ r, candles }: { r: StrategyTestResult; candles: CandleInput[] | null }) {
+/**
+ * Test ka poora result: stats, candlestick chart (agar candles hon), capital chart aur trades table.
+ * className: bahar ke card ke hisaab se border/padding badalne ke liye ('' do to koi border nahi).
+ */
+export function TestResultView({
+  r,
+  candles,
+  className = 'border-t border-slate-100 pt-4',
+}: {
+  r: StrategyTestResult;
+  candles: CandleInput[] | null;
+  className?: string;
+}) {
   const profit = r.totalPnl >= 0;
   const tone = (good: boolean) => (good ? 'text-emerald-600' : 'text-rose-600');
 
@@ -664,7 +719,7 @@ function TestResultView({ r, candles }: { r: StrategyTestResult; candles: Candle
   ];
 
   return (
-    <div className="space-y-4 border-t border-slate-100 pt-4">
+    <div className={`space-y-4 ${className}`}>
       <p className="text-sm text-slate-600">
         <span className="font-medium text-slate-900">{r.strategyName}</span> on {r.symbol}
       </p>

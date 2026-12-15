@@ -3,23 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeft, FlaskConical, Loader2, Play, TrendingDown, TrendingUp } from 'lucide-react';
+import { TestResultView } from '../../strategies/StrategyParts';
+import { ArrowLeft, FlaskConical, Loader2, Play, } from 'lucide-react';
 import { listStrategies, type StrategyListItem } from '../api/AdminStrategies';
-import { parseCandlesCsv, testStrategy, type StrategyTestRequest, type StrategyTestResult } from '../api/StrategyTest';
+import { parseCandlesCsv, testStrategy, type CandleInput, type StrategyTestRequest, type StrategyTestResult } from '../api/StrategyTest';
+
+// NOTE: path apne project ke hisaab se badlo (jahan StrategyParts.tsx rakhi hai)
 
 type DataSource = 'saved' | 'csv';
-
-const inr = (n: number) =>
-  n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const dateTime = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
 const toNumberOrNull = (v: string): number | null => {
   if (v.trim() === '') return null;
@@ -48,6 +39,8 @@ export default function StrategyTest() {
 
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<StrategyTestResult | null>(null);
+  // Chart ke liye: sirf "Paste candles" mode mein candles frontend ke paas hoti hain
+  const [usedCandles, setUsedCandles] = useState<CandleInput[] | null>(null);
 
   // Admin ki saari strategies (kisi bhi status ki) test ke liye
   useEffect(() => {
@@ -66,6 +59,7 @@ export default function StrategyTest() {
   useEffect(() => {
     if (selected?.defaultSymbol) setSymbol(selected.defaultSymbol);
     setResult(null);
+    setUsedCandles(null);
   }, [selected?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = (value: string) => {
@@ -118,8 +112,11 @@ export default function StrategyTest() {
 
     setRunning(true);
     setResult(null);
+    setUsedCandles(null);
     try {
-      setResult(await testStrategy(selectedId, body));
+      const res = await testStrategy(selectedId, body);
+      setResult(res);
+      setUsedCandles(source === 'csv' ? (body.candles ?? null) : null);
     } catch {
       /* toast already */
     } finally {
@@ -183,6 +180,11 @@ export default function StrategyTest() {
                 </button>
               ))}
             </div>
+            {source === 'saved' && (
+              <p className="mt-1 text-xs text-slate-500">
+                The candle chart is shown only with “Paste candles”.
+              </p>
+            )}
           </div>
 
           <div>
@@ -264,139 +266,13 @@ export default function StrategyTest() {
               <Loader2 className="animate-spin text-indigo-600" size={28} />
             </div>
           )}
-          {result && !running && <ResultView r={result} />}
+          {result && !running && (
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
+              {/* StrategyParts ka component: stats + candlestick chart + capital chart + trades */}
+              <TestResultView r={result} candles={usedCandles} className="" />
+            </div>
+          )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ======================================================
-// RESULT
-// ======================================================
-
-function ResultView({ r }: { r: StrategyTestResult }) {
-  const profit = r.totalPnl >= 0;
-
-  const stats: { label: string; value: string; tone?: 'good' | 'bad' }[] = [
-    { label: 'Total P&L', value: `₹${inr(r.totalPnl)}`, tone: profit ? 'good' : 'bad' },
-    { label: 'Return', value: `${r.returnPercent.toFixed(2)}%`, tone: profit ? 'good' : 'bad' },
-    { label: 'Final capital', value: `₹${inr(r.finalCapital)}` },
-    { label: 'Max drawdown', value: `${r.maxDrawdownPercent.toFixed(2)}%`, tone: 'bad' },
-    { label: 'Trades', value: String(r.totalTrades) },
-    { label: 'Win rate', value: `${r.winRatePercent.toFixed(1)}% (${r.winningTrades}/${r.totalTrades})` },
-  ];
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-        {profit ? <TrendingUp size={16} className="text-emerald-600" /> : <TrendingDown size={16} className="text-rose-600" />}
-        <span className="font-medium text-slate-900">{r.strategyName}</span>
-        <span>on {r.symbol}</span>
-        <span className="text-slate-400">·</span>
-        <span>{r.candleCount.toLocaleString('en-IN')} candles</span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs text-slate-500">{s.label}</p>
-            <p
-              className={`mt-1 text-lg font-semibold ${
-                s.tone === 'good' ? 'text-emerald-600' : s.tone === 'bad' ? 'text-rose-600' : 'text-slate-900'
-              }`}
-            >
-              {s.value}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <EquityCurve r={r} />
-
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-4 py-3 text-sm font-medium text-slate-800">Trades</div>
-        <div className="max-h-[420px] overflow-auto">
-          <table className="min-w-full divide-y divide-slate-100 text-sm">
-            <thead className="sticky top-0 bg-slate-50 text-left text-xs font-medium text-slate-500">
-              <tr>
-                <th className="px-4 py-2">#</th>
-                <th className="px-4 py-2">Entry</th>
-                <th className="px-4 py-2 text-right">Entry price</th>
-                <th className="px-4 py-2">Exit</th>
-                <th className="px-4 py-2 text-right">Exit price</th>
-                <th className="px-4 py-2 text-right">Qty</th>
-                <th className="px-4 py-2 text-right">P&amp;L</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {r.trades.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                    This strategy made no trades on this data.
-                  </td>
-                </tr>
-              )}
-              {r.trades.map((t, i) => (
-                <tr key={i}>
-                  <td className="px-4 py-2 text-slate-400">{i + 1}</td>
-                  <td className="px-4 py-2 text-slate-600">{dateTime(t.entryTimeUtc)}</td>
-                  <td className="px-4 py-2 text-right">{inr(t.entryPrice)}</td>
-                  <td className="px-4 py-2 text-slate-600">{dateTime(t.exitTimeUtc)}</td>
-                  <td className="px-4 py-2 text-right">{inr(t.exitPrice)}</td>
-                  <td className="px-4 py-2 text-right">{t.quantity}</td>
-                  <td className={`px-4 py-2 text-right font-medium ${t.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {t.pnl >= 0 ? '+' : ''}
-                    {inr(t.pnl)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Trade-by-trade capital ka simple SVG curve
-function EquityCurve({ r }: { r: StrategyTestResult }) {
-  if (r.trades.length === 0) return null;
-
-  const W = 600;
-  const H = 160;
-  const PAD = 8;
-
-  const values = [r.initialCapital];
-  r.trades.forEach((t) => values.push(values[values.length - 1] + t.pnl));
-
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max - min || 1;
-
-  const x = (i: number) => PAD + (i / (values.length - 1 || 1)) * (W - PAD * 2);
-  const y = (v: number) => H - PAD - ((v - min) / range) * (H - PAD * 2);
-
-  const points = values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-  const up = values[values.length - 1] >= values[0];
-  const baseY = y(r.initialCapital);
-
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="mb-2 text-sm font-medium text-slate-800">Capital after each trade</p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-40 w-full" role="img" aria-label="Capital curve">
-        <line x1={PAD} x2={W - PAD} y1={baseY} y2={baseY} stroke="#cbd5e1" strokeDasharray="4 4" />
-        <polyline
-          points={points}
-          fill="none"
-          stroke={up ? '#059669' : '#e11d48'}
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
-      </svg>
-      <div className="mt-1 flex justify-between text-xs text-slate-500">
-        <span>Start ₹{inr(values[0])}</span>
-        <span>End ₹{inr(values[values.length - 1])}</span>
       </div>
     </div>
   );
