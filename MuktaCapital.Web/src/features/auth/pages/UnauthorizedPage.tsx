@@ -7,11 +7,12 @@ export default function UnauthorizedPage() {
   const { user } = useAuth();
 
   return (
-    <AuthLayout  title="Access denied"subtitle={
-        user
-          ? `Your role (${user.role}) does not have permission to open this page.`
-          : 'You do not have permission to open this page.'
-      }
+    <AuthLayout  title="Access denied"
+  subtitle={
+    user
+      ? `Your role (${user.role}) does not have permission to open this page.`
+      : 'You do not have permission to open this page.'
+  }
     >
       <div className="flex flex-col items-start gap-4">
         <ShieldAlert className="size-10 text-red-500" aria-hidden="true" />

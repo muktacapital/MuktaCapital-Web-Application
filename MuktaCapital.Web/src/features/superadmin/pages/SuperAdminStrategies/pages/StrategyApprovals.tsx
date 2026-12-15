@@ -60,37 +60,37 @@ export default function StrategyApprovals() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900">
-          <ClipboardCheck size={22} className="text-indigo-600" /> Strategy approvals
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          <ClipboardCheck size={22} className="text-indigo-600 dark:text-indigo-400" /> Strategy approvals
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Test each strategy, then approve it or send it back with a reason.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or type"
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
           />
         </div>
         <button
           onClick={() => void load()}
           title="Refresh"
-          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50"
+          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Admin</th>
@@ -101,33 +101,33 @@ export default function StrategyApprovals() {
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
                     <Loader2 className="mx-auto animate-spin" size={20} />
                   </td>
                 </tr>
               )}
               {!loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500 dark:text-slate-400">
                     Nothing is waiting for approval.
                   </td>
                 </tr>
               )}
               {items.map((s) => (
-                <tr key={s.id} className="hover:bg-slate-50/60">
-                  <td className="px-4 py-3 font-medium text-slate-900">{s.name}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.createdByName}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.strategyType}</td>
-                  <td className="px-4 py-3 text-slate-600">{s.defaultSymbol ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600">v{s.version}</td>
-                  <td className="px-4 py-3 text-slate-600">{formatDateTime(s.submittedAtUtc)}</td>
+                <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50">
+                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{s.name}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.createdByName}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.strategyType}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.defaultSymbol ?? '—'}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{formatDateTime(s.submittedAtUtc)}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => setReviewId(s.id)}
-                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                     >
                       Review
                     </button>
@@ -138,13 +138,13 @@ export default function StrategyApprovals() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
           <span>{total} waiting</span>
           <div className="flex items-center gap-2">
             <button
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronLeft size={16} />
             </button>
@@ -154,7 +154,7 @@ export default function StrategyApprovals() {
             <button
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronRight size={16} />
             </button>
@@ -237,18 +237,23 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-      <div className="my-8 w-full max-w-3xl rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">{detail ? detail.name : 'Loading…'}</h2>
-          <button onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 dark:bg-black/70">
+      <div className="my-8 w-full max-w-3xl rounded-2xl bg-white shadow-xl dark:border dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {detail ? detail.name : 'Loading…'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
             <X size={18} />
           </button>
         </div>
 
         {!detail ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-indigo-600" size={24} />
+            <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={24} />
           </div>
         ) : (
           <>
@@ -264,8 +269,9 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
               />
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Comment <span className="font-normal text-slate-500">(required to reject)</span>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Comment{' '}
+                  <span className="font-normal text-slate-500 dark:text-slate-400">(required to reject)</span>
                 </label>
                 <textarea
                   rows={3}
@@ -273,23 +279,23 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tell the admin what to fix, or add a note for the approval."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-700">
               <button
                 onClick={onClose}
                 disabled={busy !== null}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 Close
               </button>
               <button
                 onClick={() => void reject()}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-2 rounded-lg border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-400/40 dark:text-rose-300 dark:hover:bg-rose-500/10"
               >
                 {busy === 'reject' ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
                 Reject
@@ -297,7 +303,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
               <button
                 onClick={() => void approve()}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-400"
               >
                 {busy === 'approve' ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                 Approve

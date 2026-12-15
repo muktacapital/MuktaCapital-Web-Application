@@ -124,30 +124,31 @@ export default function StrategyTest() {
     }
   };
 
+  // dark:[color-scheme:dark] se date picker ka calendar icon aur popup bhi dark ho jata hai
   const input =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200';
-  const label = 'mb-1 block text-sm font-medium text-slate-700';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:[color-scheme:dark] dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
+  const label = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <div>
         <Link
           to="/admin/strategies"
-          className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
+          className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
         >
           <ArrowLeft size={14} /> Back to strategies
         </Link>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900">
-          <FlaskConical size={22} className="text-indigo-600" /> Test strategy
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          <FlaskConical size={22} className="text-indigo-600 dark:text-indigo-400" /> Test strategy
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Run a strategy on past candles and check the trades, profit and drawdown before you send it for approval.
         </p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
         {/* ---------- Left: options ---------- */}
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div>
             <label className={label}>Strategy</label>
             <select
@@ -167,13 +168,15 @@ export default function StrategyTest() {
 
           <div>
             <label className={label}>Candle data</label>
-            <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm">
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm dark:bg-slate-800">
               {(['saved', 'csv'] as const).map((s) => (
                 <button
                   key={s}
                   onClick={() => setSource(s)}
                   className={`rounded-md py-1.5 font-medium transition ${
-                    source === s ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                    source === s
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {s === 'saved' ? 'Saved market data' : 'Paste candles'}
@@ -181,7 +184,7 @@ export default function StrategyTest() {
               ))}
             </div>
             {source === 'saved' && (
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 The candle chart is shown only with “Paste candles”.
               </p>
             )}
@@ -207,7 +210,9 @@ export default function StrategyTest() {
                 <label className={label}>To</label>
                 <input type="date" className={input} value={toDate} onChange={(e) => setToDate(e.target.value)} />
               </div>
-              <p className="col-span-2 -mt-1 text-xs text-slate-500">Leave dates empty to use all saved candles.</p>
+              <p className="col-span-2 -mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Leave dates empty to use all saved candles.
+              </p>
             </div>
           ) : (
             <div>
@@ -219,11 +224,11 @@ export default function StrategyTest() {
                 onChange={(e) => setCsv(e.target.value)}
                 placeholder={'timestamp,open,high,low,close,volume\n2025-01-01T09:15:00Z,100,102,99,101,1500'}
               />
-              <p className="mt-1 text-xs text-slate-500">One candle per line. Max 50,000 candles.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">One candle per line. Max 50,000 candles.</p>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+          <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div>
               <label className={label}>Initial capital</label>
               <input className={input} type="number" value={initialCapital} onChange={(e) => setInitialCapital(e.target.value)} />
@@ -245,7 +250,7 @@ export default function StrategyTest() {
           <button
             onClick={() => void run()}
             disabled={running}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             {running ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
             {running ? 'Running test…' : 'Run test'}
@@ -255,19 +260,19 @@ export default function StrategyTest() {
         {/* ---------- Right: result ---------- */}
         <div className="min-w-0">
           {!result && !running && (
-            <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-              <FlaskConical size={32} className="mb-3 text-slate-300" />
-              <p className="font-medium text-slate-700">No results yet</p>
+            <div className="flex h-full min-h-[300px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400">
+              <FlaskConical size={32} className="mb-3 text-slate-300 dark:text-slate-600" />
+              <p className="font-medium text-slate-700 dark:text-slate-200">No results yet</p>
               <p className="text-sm">Choose a strategy and click “Run test”.</p>
             </div>
           )}
           {running && (
-            <div className="flex h-full min-h-[300px] items-center justify-center rounded-xl border border-slate-200 bg-white">
-              <Loader2 className="animate-spin text-indigo-600" size={28} />
+            <div className="flex h-full min-h-[300px] items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+              <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={28} />
             </div>
           )}
           {result && !running && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
               {/* StrategyParts ka component: stats + candlestick chart + capital chart + trades */}
               <TestResultView r={result} candles={usedCandles} className="" />
             </div>

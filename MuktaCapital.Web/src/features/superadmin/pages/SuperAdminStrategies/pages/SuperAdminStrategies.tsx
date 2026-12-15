@@ -86,27 +86,30 @@ export default function SuperAdminStrategies() {
   };
 
   const selectClass =
-    'rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200';
+    'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
+
+  const iconBtn =
+    'rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900">
-          <Layers size={22} className="text-indigo-600" /> All strategies
+        <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          <Layers size={22} className="text-indigo-600 dark:text-indigo-400" /> All strategies
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           See every admin’s strategies, test them, or switch them on and off.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or type"
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
           />
         </div>
         <select
@@ -139,16 +142,16 @@ export default function SuperAdminStrategies() {
         <button
           onClick={() => void load()}
           title="Refresh"
-          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50"
+          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Admin</th>
@@ -161,17 +164,17 @@ export default function SuperAdminStrategies() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={9} className="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
                     <Loader2 className="mx-auto animate-spin" size={20} />
                   </td>
                 </tr>
               )}
               {!loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={9} className="px-4 py-12 text-center text-slate-500 dark:text-slate-400">
                     No strategies match these filters.
                   </td>
                 </tr>
@@ -180,29 +183,37 @@ export default function SuperAdminStrategies() {
                 const busy = busyId === s.id;
                 const canToggle = s.isActive || s.status === STRATEGY_STATUS.Approved;
                 return (
-                  <tr key={s.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-medium text-slate-900">{s.name}</td>
-                    <td className="px-4 py-3 text-slate-600">{s.createdByName}</td>
-                    <td className="px-4 py-3 text-slate-600">{s.strategyType}</td>
+                  <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50">
+                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{s.name}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.createdByName}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.strategyType}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={s.status} />
                     </td>
                     <td className="px-4 py-3">
-                      <span className={s.isActive ? 'font-medium text-emerald-600' : 'text-slate-400'}>
+                      <span
+                        className={
+                          s.isActive
+                            ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-400 dark:text-slate-500'
+                        }
+                      >
                         {s.isActive ? 'Active' : 'Off'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">v{s.version}</td>
-                    <td className="px-4 py-3 text-slate-600">{s.assignedCount}</td>
-                    <td className="px-4 py-3 text-slate-600">{formatDateTime(s.updatedAtUtc ?? s.createdAtUtc)}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.assignedCount}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {formatDateTime(s.updatedAtUtc ?? s.createdAtUtc)}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">
-                        {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400" />}
+                        {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400 dark:text-slate-500" />}
                         <button
                           title="View and test"
                           disabled={busy}
                           onClick={() => setViewId(s.id)}
-                          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30"
+                          className={iconBtn}
                         >
                           <Eye size={16} />
                         </button>
@@ -216,9 +227,9 @@ export default function SuperAdminStrategies() {
                           }
                           disabled={busy || !canToggle}
                           onClick={() => void toggleActive(s)}
-                          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30"
+                          className={iconBtn}
                         >
-                          <Power size={16} className={s.isActive ? 'text-emerald-600' : ''} />
+                          <Power size={16} className={s.isActive ? 'text-emerald-600 dark:text-emerald-400' : ''} />
                         </button>
                       </div>
                     </td>
@@ -229,7 +240,7 @@ export default function SuperAdminStrategies() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
           <span>
             {total} {total === 1 ? 'strategy' : 'strategies'}
           </span>
@@ -237,7 +248,7 @@ export default function SuperAdminStrategies() {
             <button
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronLeft size={16} />
             </button>
@@ -247,7 +258,7 @@ export default function SuperAdminStrategies() {
             <button
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronRight size={16} />
             </button>
@@ -280,18 +291,23 @@ function DetailModal({ id, onClose }: { id: string; onClose: () => void }) {
   }, [loadDetail]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-      <div className="my-8 w-full max-w-3xl rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">{detail ? detail.name : 'Loading…'}</h2>
-          <button onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 dark:bg-black/70">
+      <div className="my-8 w-full max-w-3xl rounded-2xl bg-white shadow-xl dark:border dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {detail ? detail.name : 'Loading…'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
             <X size={18} />
           </button>
         </div>
 
         {!detail ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-indigo-600" size={24} />
+            <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={24} />
           </div>
         ) : (
           <div className="space-y-5 px-5 py-4">

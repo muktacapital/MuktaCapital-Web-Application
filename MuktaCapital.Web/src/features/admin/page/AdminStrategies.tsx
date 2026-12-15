@@ -28,10 +28,14 @@ const PAGE_SIZE = 10;
 const TIME_FRAMES = ['1m', '5m', '15m', '30m', '1h', '4h', '1d'];
 
 const STATUS_STYLE: Record<string, string> = {
-  [STRATEGY_STATUS.Draft]: 'bg-slate-100 text-slate-700 ring-slate-200',
-  [STRATEGY_STATUS.PendingApproval]: 'bg-amber-50 text-amber-800 ring-amber-200',
-  [STRATEGY_STATUS.Approved]: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  [STRATEGY_STATUS.Rejected]: 'bg-rose-50 text-rose-800 ring-rose-200',
+  [STRATEGY_STATUS.Draft]:
+    'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600',
+  [STRATEGY_STATUS.PendingApproval]:
+    'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/30',
+  [STRATEGY_STATUS.Approved]:
+    'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/30',
+  [STRATEGY_STATUS.Rejected]:
+    'bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/30',
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -93,6 +97,13 @@ const buildParameters = (
   }
   return out;
 };
+
+// ======================================================
+// SHARED DARK-MODE-AWARE CLASS STRINGS
+// ======================================================
+
+const selectCls =
+  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
 
 // ======================================================
 // PAGE
@@ -205,28 +216,28 @@ export default function AdminStrategies() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Strategies</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Strategies</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Create a strategy, test it, then send it to the Super Admin for approval.
           </p>
         </div>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-slate-900"
         >
           <Plus size={16} /> New strategy
         </button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name"
-            className="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
           />
         </div>
         <select
@@ -235,7 +246,7 @@ export default function AdminStrategies() {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className={selectCls}
         >
           <option value="">All statuses</option>
           {STATUS_FILTER_OPTIONS.map((s) => (
@@ -250,7 +261,7 @@ export default function AdminStrategies() {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className={selectCls}
         >
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>
@@ -259,17 +270,17 @@ export default function AdminStrategies() {
         <button
           onClick={() => void load()}
           title="Refresh"
-          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50"
+          className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Type</th>
@@ -281,17 +292,17 @@ export default function AdminStrategies() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={8} className="px-4 py-12 text-center text-slate-400 dark:text-slate-500">
                     <Loader2 className="mx-auto animate-spin" size={20} />
                   </td>
                 </tr>
               )}
               {!loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={8} className="px-4 py-12 text-center text-slate-500 dark:text-slate-400">
                     No strategies found. Click “New strategy” to create your first one.
                   </td>
                 </tr>
@@ -322,7 +333,7 @@ export default function AdminStrategies() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
           <span>
             {totalCount} {totalCount === 1 ? 'strategy' : 'strategies'}
           </span>
@@ -330,7 +341,7 @@ export default function AdminStrategies() {
             <button
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronLeft size={16} />
             </button>
@@ -340,7 +351,7 @@ export default function AdminStrategies() {
             <button
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
             >
               <ChevronRight size={16} />
             </button>
@@ -384,13 +395,13 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
   const canToggle = s.status === STRATEGY_STATUS.Approved;
 
   const iconBtn =
-    'rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30';
+    'rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
   return (
-    <tr className="hover:bg-slate-50/60">
-      <td className="px-4 py-3 font-medium text-slate-900">{s.name}</td>
-      <td className="px-4 py-3 text-slate-600">{s.strategyType}</td>
-      <td className="px-4 py-3 text-slate-600">{s.defaultSymbol ?? '—'}</td>
+    <tr className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50">
+      <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{s.name}</td>
+      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.strategyType}</td>
+      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.defaultSymbol ?? '—'}</td>
       <td className="px-4 py-3">
         <span
           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
@@ -401,15 +412,23 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
         </span>
       </td>
       <td className="px-4 py-3">
-        <span className={s.isActive ? 'font-medium text-emerald-600' : 'text-slate-400'}>
+        <span
+          className={
+            s.isActive
+              ? 'font-medium text-emerald-600 dark:text-emerald-400'
+              : 'text-slate-400 dark:text-slate-500'
+          }
+        >
           {s.isActive ? 'Active' : 'Off'}
         </span>
       </td>
-      <td className="px-4 py-3 text-slate-600">v{s.version}</td>
-      <td className="px-4 py-3 text-slate-600">{formatDate(s.updatedAtUtc ?? s.createdAtUtc)}</td>
+      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
+      <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+        {formatDate(s.updatedAtUtc ?? s.createdAtUtc)}
+      </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-0.5">
-          {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400" />}
+          {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400 dark:text-slate-500" />}
           <button className={iconBtn} title="Test strategy" disabled={busy} onClick={onTest}>
             <FlaskConical size={16} />
           </button>
@@ -423,12 +442,12 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
           </button>
           {canSubmit && (
             <button className={iconBtn} title="Send for approval" disabled={busy} onClick={onSubmit}>
-              <Send size={16} className="text-indigo-600" />
+              <Send size={16} className="text-indigo-600 dark:text-indigo-400" />
             </button>
           )}
           {pending && (
             <button className={iconBtn} title="Withdraw from approval" disabled={busy} onClick={onWithdraw}>
-              <Undo2 size={16} className="text-amber-600" />
+              <Undo2 size={16} className="text-amber-600 dark:text-amber-400" />
             </button>
           )}
           <button
@@ -443,7 +462,7 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
             disabled={busy || !canToggle}
             onClick={onToggleActive}
           >
-            <Power size={16} className={s.isActive ? 'text-emerald-600' : ''} />
+            <Power size={16} className={s.isActive ? 'text-emerald-600 dark:text-emerald-400' : ''} />
           </button>
           <button
             className={iconBtn}
@@ -451,7 +470,7 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
             disabled={busy || s.isActive || pending}
             onClick={onDelete}
           >
-            <Trash2 size={16} className="text-rose-600" />
+            <Trash2 size={16} className="text-rose-600 dark:text-rose-400" />
           </button>
         </div>
       </td>
@@ -554,8 +573,8 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
   };
 
   const input =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200';
-  const label = 'mb-1 block text-sm font-medium text-slate-700';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
+  const label = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
   const paramKeys = Object.keys(form.params);
   const logicWarning =
@@ -564,20 +583,23 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
       : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-      <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 dark:bg-black/70">
+      <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-xl dark:border dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             {editing ? `Edit strategy (v${editing.version})` : 'New strategy'}
           </h2>
-          <button onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100">
+          <button
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
             <X size={18} />
           </button>
         </div>
 
         <div className="space-y-4 px-5 py-4">
           {editing?.status === STRATEGY_STATUS.Rejected && (
-            <div className="flex gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+            <div className="flex gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-300">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <div>
                 <p className="font-medium">Rejected by {editing.reviewedByName ?? 'Super Admin'}</p>
@@ -586,7 +608,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
             </div>
           )}
           {logicWarning && (
-            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <p>{logicWarning}</p>
             </div>
@@ -630,7 +652,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
                 ))}
               </select>
               {selectedType?.description && (
-                <p className="mt-1 text-xs text-slate-500">{selectedType.description}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{selectedType.description}</p>
               )}
             </div>
             <div className="sm:col-span-2">
@@ -662,15 +684,17 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
           </div>
 
           {paramKeys.length > 0 && (
-            <div className="rounded-xl border border-slate-200 p-4">
-              <p className="mb-3 text-sm font-medium text-slate-700">Parameters</p>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+              <p className="mb-3 text-sm font-medium text-slate-700 dark:text-slate-200">Parameters</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {paramKeys.map((key) => {
                   const isBool = typeof reference[key] === 'boolean';
                   const isNum = typeof reference[key] === 'number';
                   return (
                     <div key={key}>
-                      <label className="mb-1 block text-xs font-medium text-slate-600">{key}</label>
+                      <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+                        {key}
+                      </label>
                       {isBool ? (
                         <select
                           className={input}
@@ -697,18 +721,18 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-700">
           <button
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Cancel
           </button>
           <button
             onClick={() => void save(false)}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 dark:border-indigo-400 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
           >
             {saving && !submitAfter && <Loader2 size={14} className="animate-spin" />}
             {editing ? 'Save changes' : 'Save as draft'}
@@ -716,7 +740,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
           <button
             onClick={() => void save(true)}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             {saving && submitAfter ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             Save and send for approval
