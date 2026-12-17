@@ -18,6 +18,7 @@ import SuperAdminStrategies from '../features/superadmin/pages/SuperAdminStrateg
 import ApprovedStrategies from '../features/Trader/pages/ApprovedStrategies';
 import MyStrategies from '../features/Trader/pages/MyStrategies';
 import UserManagement from '../features/admin/page/UserManagement';
+import TraderDashboard from '../features/Trader/pages/TraderDashboard';
 
 export default function AppRoutes() {
   return (
@@ -324,7 +325,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.Trader]} />}>
             <Route path="/trader">
               <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<BusinessOverviewCard title="Trader Dashboard" />} />   {/* /trader */}
+              <Route path="dashboard" element={<TraderDashboard />} />   {/* /trader */}
               <Route path="strategies" element={<ApprovedStrategies />} />
               <Route path="my-strategies" element={<MyStrategies />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
