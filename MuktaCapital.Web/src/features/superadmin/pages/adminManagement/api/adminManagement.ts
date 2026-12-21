@@ -10,7 +10,7 @@ export interface AdminDto {
   email: string;
   role: string;
   isActive: boolean;
-  createdAtUtc: string;
+  createdAtIst: string;
 }
 
 export interface CreateAdminRequest {
