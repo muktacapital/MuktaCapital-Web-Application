@@ -4,44 +4,14 @@
 // Styling: Tailwind + dark: classes (<html class="dark">).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import {
-  Building2,
-  ChevronLeft,
-  ChevronRight,
-  Image as ImageIcon,
-  Landmark,
-  Loader2,
-  Pencil,
-  Plus,
-  Power,
-  RefreshCw,
-  Search,
-  Trash2,
-  Upload,
-  X,
+import { Building2, ChevronLeft, ChevronRight, Image as ImageIcon, Landmark,
+  Loader2, Pencil, Plus, Power,RefreshCw, Search, Trash2, Upload, X,
 } from 'lucide-react';
-import {
-  BROKER_LIMITS,
-  BROKER_STATUS,
-  BROKER_STATUS_OPTIONS,
-  PAPER_BROKER_CODE,
-  createBroker,
-  deleteBroker,
-  getBroker,
-  listBrokerBusinessAccess,
-  listBrokers,
-  removeBrokerLogo,
-  resolveLogoUrl,
-  setBrokerActive,
-  setBrokerBusinessAccess,
-  updateBroker,
-  uploadBrokerLogo,
-  type BrokerBusinessAccess,
-  type BrokerCredentialField,
-  type BrokerDetail,
-  type BrokerListItem,
-  type BrokerStatus,
-type SaveBrokerRequest
+import { BROKER_LIMITS, BROKER_STATUS, BROKER_STATUS_OPTIONS, PAPER_BROKER_CODE,
+  createBroker, deleteBroker, getBroker,listBrokerBusinessAccess, listBrokers, removeBrokerLogo,
+  resolveLogoUrl, setBrokerActive, setBrokerBusinessAccess, updateBroker, uploadBrokerLogo,
+  type BrokerBusinessAccess,type BrokerCredentialField,type BrokerDetail,
+  type BrokerListItem,type BrokerStatus,type SaveBrokerRequest
 } from '../../api/SuperAdminBrokers';
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai,
@@ -128,12 +98,7 @@ function BrokerLogo({ url, name, size = 'size-9' }: { url: string | null; name: 
   );
 }
 
-function Switch({
-  checked,
-  onChange,
-  label,
-  disabled,
-}: {
+function Switch({ checked, onChange, label, disabled,}: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
@@ -552,11 +517,7 @@ const toForm = (b: BrokerDetail | null): FormState => ({
   fields: toFieldRows(b?.credentialFields ?? []),
 });
 
-function BrokerFormModal({
-  initial,
-  onClose,
-  onChanged,
-}: {
+function BrokerFormModal({initial, onClose, onChanged,}: {
   initial: BrokerDetail | null;
   onClose: () => void;
   onChanged: () => void;
