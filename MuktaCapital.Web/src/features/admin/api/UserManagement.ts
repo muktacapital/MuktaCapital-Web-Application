@@ -21,7 +21,7 @@ export interface ManagedUser {
   role: string;
   isActive: boolean;
   businessId: string | null;
-  createdAtUtc: string;
+  createdAtIst: string;
 }
 
 export interface ListUsersParams {

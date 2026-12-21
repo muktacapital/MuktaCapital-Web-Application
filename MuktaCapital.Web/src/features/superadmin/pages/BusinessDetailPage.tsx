@@ -2,7 +2,6 @@ import { ArrowLeft, Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { formatDateTime } from '../../../lib/format';
 import { getHomePath } from '../../../lib/roles';
 import { useAuth } from '../../../store/useAuth';
 import {endCurrentSupportSession,enterBusiness, getBusiness,toSupportSessionData, viewAsUser, 
@@ -104,7 +103,7 @@ export default function BusinessDetailPage() {
               <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">{business.name}</h1>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {business.code} &middot; {business.isActive ? 'Active' : 'Inactive'} &middot; Created{' '}
-                {formatDateTime(business.createdAtUtc)} IST
+                {business.createdAtIst} IST
               </p>
             </div>
 
@@ -150,7 +149,7 @@ export default function BusinessDetailPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">{user.isActive ? 'Active' : 'Inactive'}</td>
-                    <td className="px-4 py-3">{formatDateTime(user.createdAtUtc)}</td>
+                    <td className="px-4 py-3">{user.createdAtIst}</td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"

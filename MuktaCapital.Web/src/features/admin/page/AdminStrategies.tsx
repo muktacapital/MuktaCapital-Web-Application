@@ -424,7 +424,7 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
       </td>
       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
       <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-        {formatDate(s.updatedAtUtc ?? s.createdAtUtc)}
+        {formatDate(s.updatedAtIst ?? s.createdAtIst)}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-0.5">

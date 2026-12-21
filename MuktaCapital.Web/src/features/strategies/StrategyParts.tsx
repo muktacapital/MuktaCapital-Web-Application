@@ -124,9 +124,9 @@ export function StrategyInfo({ s }: { s: StrategyDetail }) {
         <Field label="Symbol">{s.defaultSymbol ?? '—'}</Field>
         <Field label="Time frame">{s.timeFrame ?? '—'}</Field>
         <Field label="Created by">{s.createdByName}</Field>
-        <Field label="Submitted">{formatDateTime(s.submittedAtUtc)}</Field>
+        <Field label="Submitted">{formatDateTime(s.submittedAtIst)}</Field>
         <Field label="Reviewed">
-          {s.reviewedAtUtc ? `${s.reviewedByName ?? ''} · ${formatDateTime(s.reviewedAtUtc)}` : '—'}
+          {s.reviewedAtIst ? `${s.reviewedByName ?? ''} · ${formatDateTime(s.reviewedAtIst)}` : '—'}
         </Field>
       </div>
 
@@ -168,7 +168,7 @@ export function StrategyInfo({ s }: { s: StrategyDetail }) {
       >
         {tested ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
         {tested
-          ? `You tested version ${s.version} on ${formatDateTime(s.reviewerTestedAtUtc)}.`
+          ? `You tested version ${s.version} on ${formatDateTime(s.reviewerTestedAtIst)}.`
           : `Version ${s.version} has not been tested by you yet. Run a test below before approving.`}
       </div>
     </div>

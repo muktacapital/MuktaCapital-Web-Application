@@ -105,10 +105,10 @@ const buildActivity = (accounts: BrokerAccount[]): ActivityItem[] =>
   accounts
     .flatMap((account) => {
       const events = [
-        { key: 'added', at: account.createdAtUtc, message: 'Account added', Icon: Plus, cls: 'text-slate-500 dark:text-slate-400' },
-        { key: 'updated', at: account.updatedAtUtc, message: 'Account updated', Icon: Pencil, cls: 'text-slate-500 dark:text-slate-400' },
-        { key: 'connected', at: account.lastConnectedAtUtc, message: 'Connected', Icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
-        { key: 'verified', at: account.lastVerifiedAtUtc, message: 'Verified', Icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
+        { key: 'added', at: account.createdAtIst, message: 'Account added', Icon: Plus, cls: 'text-slate-500 dark:text-slate-400' },
+        { key: 'updated', at: account.updatedAtIst, message: 'Account updated', Icon: Pencil, cls: 'text-slate-500 dark:text-slate-400' },
+        { key: 'connected', at: account.lastConnectedAtIst, message: 'Connected', Icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
+        { key: 'verified', at: account.lastVerifiedAtIst, message: 'Verified', Icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400' },
       ];
       return events.flatMap(({ key, at, message, Icon, cls }) =>
         at ? [{ id: `${account.id}-${key}`, account, message, atUtc: at, Icon, cls }] : [],
@@ -386,9 +386,9 @@ export default function TraderBrokers() {
                           {expired ? 'Expired' : 'Expires'} {relative(a.tokenExpiresAtUtc)}
                         </p>
                       )}
-                      {a.lastConnectedAtUtc ? (
+                      {a.lastConnectedAtIst ? (
                         <p className="text-slate-400 dark:text-slate-500">
-                          Last login {formatDateTime(a.lastConnectedAtUtc)}
+                          Last login {formatDateTime(a.lastConnectedAtIst)}
                         </p>
                       ) : (
                         !a.tokenExpiresAtUtc && '—'

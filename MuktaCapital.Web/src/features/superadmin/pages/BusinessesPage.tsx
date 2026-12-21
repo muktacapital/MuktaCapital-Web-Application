@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatDateTime } from '../../../lib/format';
 import { searchBusinesses, type BusinessListItem, type PagedResult } from '../api/superAdminApi';
 
 const PAGE_SIZE = 10;
@@ -117,7 +116,7 @@ export default function BusinessesPage() {
                       {business.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-4 py-3">{formatDateTime(business.createdAtUtc)}</td>
+                  <td className="px-4 py-3">{business.createdAtIst}</td>
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={`/superadmin/businesses/${business.id}`}

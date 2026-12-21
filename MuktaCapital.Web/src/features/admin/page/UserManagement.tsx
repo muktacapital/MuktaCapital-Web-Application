@@ -255,7 +255,7 @@ export default function UserManagement() {
                         {u.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(u.createdAtUtc)}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(u.createdAtIst)}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">
                         {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400 dark:text-slate-500" />}

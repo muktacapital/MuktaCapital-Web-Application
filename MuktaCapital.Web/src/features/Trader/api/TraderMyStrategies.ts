@@ -18,8 +18,8 @@ export interface MyStrategy {
   defaultSymbol: string | null;
   timeFrame: string | null;
   isActive: boolean;
-  createdAtUtc: string;
-  updatedAtUtc: string | null;
+  createdAtIst: string;
+  updatedAtIst: string | null;
 }
 
 export const getMyStrategyTypes = async (): Promise<StrategyTypeDto[]> => {

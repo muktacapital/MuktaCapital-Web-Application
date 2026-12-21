@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { StrategyDetail, StrategyListItem } from '../../../../admin/api/AdminStrategies';
 import { approveStrategy, listPendingStrategies, MAX_COMMENT, MIN_REJECT_COMMENT, rejectStrategy } from '../api/StrategyApprovals';
-import { formatDateTime, StrategyInfo, StrategyTestPanel } from '../../../../strategies/StrategyParts';
+import { StrategyInfo, StrategyTestPanel } from '../../../../strategies/StrategyParts';
 import { getStrategyAsSuperAdmin, testStrategyAsSuperAdmin } from '../api/SuperAdminStrategies';
 const PAGE_SIZE = 10;
 
@@ -123,7 +123,7 @@ export default function StrategyApprovals() {
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.strategyType}</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.defaultSymbol ?? '—'}</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{formatDateTime(s.submittedAtUtc)}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.submittedAtIst}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => setReviewId(s.id)}

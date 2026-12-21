@@ -204,7 +204,7 @@ export default function SuperAdminStrategies() {
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">v{s.version}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{s.assignedCount}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                      {formatDateTime(s.updatedAtUtc ?? s.createdAtUtc)}
+                      {formatDateTime(s.updatedAtIst ?? s.createdAtIst)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">

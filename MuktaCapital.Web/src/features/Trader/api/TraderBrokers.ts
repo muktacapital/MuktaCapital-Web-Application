@@ -85,10 +85,10 @@ export interface BrokerAccount {
   isActive: boolean;
   configuredFields: string[];
   tokenExpiresAtUtc: string | null;
-  lastConnectedAtUtc: string | null;
-  lastVerifiedAtUtc: string | null;
-  createdAtUtc: string;
-  updatedAtUtc: string | null;
+  lastConnectedAtIst: string | null;
+  lastVerifiedAtIst: string | null;
+  createdAtIst: string;
+  updatedAtIst: string | null;
 }
 
 /** credentials: schema ke key ke hisaab se, jaise { clientId: "AB1234", apiKey: "...", apiSecret: "..." } */

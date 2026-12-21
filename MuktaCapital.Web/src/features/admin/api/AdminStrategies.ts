@@ -51,10 +51,10 @@ export interface StrategyListItem {
   version: number;
   defaultSymbol: string | null;
   createdByName: string;
-  createdAtUtc: string;
-  updatedAtUtc: string | null;
-  submittedAtUtc: string | null;
-  reviewedAtUtc: string | null;
+  createdAtIst: string;
+  updatedAtIst: string | null;
+  submittedAtIst: string | null;
+  reviewedAtIst: string | null;
   assignedCount: number;
 }
 
@@ -70,14 +70,14 @@ export interface StrategyDetail {
   isActive: boolean;
   version: number;
   createdByName: string;
-  createdAtUtc: string;
-  updatedAtUtc: string | null;
-  submittedAtUtc: string | null;
+  createdAtIst: string;
+  updatedAtIst: string | null;
+  submittedAtIst: string | null;
   reviewedByName: string | null;
-  reviewedAtUtc: string | null;
+  reviewedAtIst : string | null;
   reviewComment: string | null;
   reviewerTestedVersion: number | null;
-  reviewerTestedAtUtc: string | null;
+  reviewerTestedAtIst: string | null;
 }
 
 // Create aur update dono ke liye

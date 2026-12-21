@@ -73,7 +73,7 @@ export interface BrokerListItem {
   displayOrder: number;
   logoUrl: string | null;
   accountCount: number;
-  createdAtUtc: string;
+  createdAtIst: string;
 }
 
 export interface BrokerDetail {
@@ -92,8 +92,8 @@ export interface BrokerDetail {
   websiteUrl: string | null;
   logoUrl: string | null;
   credentialFields: BrokerCredentialField[];
-  createdAtUtc: string;
-  updatedAtUtc: string | null;
+  createdAtIst: string;
+  updatedAtIst: string | null;
 }
 
 export interface BrokerBusinessAccess {

@@ -370,7 +370,7 @@ export default function SuperAdminBrokers() {
                     </td>
                     <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-400">{b.displayOrder}</td>
                     <td className="px-4 py-3 text-right text-slate-600 dark:text-slate-400">{b.accountCount}</td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(b.createdAtUtc)}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(b.createdAtIst)}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">
                         {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400 dark:text-slate-500" />}

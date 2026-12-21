@@ -15,7 +15,7 @@ export interface BusinessListItem {
   isActive: boolean;
   userCount: number;
   traderCount: number;
-  createdAtUtc: string;
+  createdAtIst: string;
 }
 
 export interface BusinessUser {
@@ -24,7 +24,7 @@ export interface BusinessUser {
   email: string;
   role: string;
   isActive: boolean;
-  createdAtUtc: string;
+  createdAtIst: string;
 }
 
 export interface BusinessDetail {
@@ -32,7 +32,7 @@ export interface BusinessDetail {
   name: string;
   code: string;
   isActive: boolean;
-  createdAtUtc: string;
+  createdAtIst: string;
   users: BusinessUser[];
 }
 

@@ -243,7 +243,7 @@ export default function MyStrategies() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                      {formatDateTime(s.updatedAtUtc ?? s.createdAtUtc)}
+                      {formatDateTime(s.updatedAtIst ?? s.createdAtIst)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">
