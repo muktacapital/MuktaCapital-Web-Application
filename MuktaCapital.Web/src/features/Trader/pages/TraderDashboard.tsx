@@ -1,24 +1,27 @@
 // src/pages/trader/TraderDashboard.tsx
 // Route: /trader/dashboard
-// STATIC page: abhi koi API nahi. Data TraderDashboard.data.ts se aata hai.
-// Styling: sirf Tailwind classes (alag CSS file nahi). Dark mode: dark: classes (<html class="dark">).
+// Data '../api/TraderDashboard' se aata hai. Styling: sirf Tailwind classes.
 //
 // Upar se neeche:
 //   1) ATM card jaisa "Add broker" card. Ispar click karo to saare brokers dikhte hain.
-//   2) Trading engine ka ON/OFF toggle.
-//   3) Jude hue brokers ke ATM jaise cards, jisme terminal ka poora naam dikhta hai.
-import { useMemo, useState } from 'react';
+//   2) Trading engine ka ON/OFF toggle (abhi sirf UI, engine ki API nahi hai).
+//   3) Jude hue brokers ke ATM jaise cards.
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, ChevronDown, LayoutDashboard, Plus, Trash2, Wifi, Zap } from 'lucide-react';
-import { BROKERS, INITIAL_CONNECTED, makeDemoAccount, maskClientId, type BrokerAccent, type BrokerInfo, type ConnectedBroker } from '../api/TraderDashboard';
+import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Trash2, Wifi, Zap } from 'lucide-react';
+import {
+  accentFor,
+  connectBroker,
+  disconnectBrokerAccount,
+  loadDashboard,
+  maskClientId,
+  type BrokerAccent,
+  type BrokerAccount,
+  type BrokerCatalogItem,
+} from '../api/TraderDashboard';
+import { ACCOUNT_STATUS, BROKER_CATALOG_STATUS } from '../api/TraderBrokers';
 import { useAuth } from '../../../store/useAuth';
-// NOTE: path apne project ke hisaab se badlo (jahan useAuth hai)
-
-
-// ======================================================
-// TAILWIND CLASSES: ATM card ka design
-// (Tailwind ko poori class likhi hui chahiye, isliye har rang alag likha hai)
-// ======================================================
+import { BrokerModal } from './TraderBrokers';
 
 const ACCENT_GRADIENT: Record<BrokerAccent, string> = {
   indigo: 'from-indigo-600 to-indigo-900',
@@ -41,8 +44,18 @@ const ATM_ADD_CARD =
 const EMBOSS =
   'uppercase tracking-wider [text-shadow:0_1px_0_rgb(255_255_255/0.25),0_-1px_1px_rgb(0_0_0/0.45)]';
 
+// Backend ka message ho to wahi dikhao. Toast id = message, taaki double toast na bane.
+const showError = (e: unknown) => {
+  const data = (e as { response?: { data?: { message?: string; detail?: string; title?: string } } })?.response?.data;
+  const message =
+    data?.message ??
+    data?.detail ??
+    data?.title ??
+    (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+  toast.error(message, { id: message });
+};
+
 /** Card ke andar roshni ke do dhabbe aur hover par guzarti chamak (sirf sajawat) */
-// NOTE: rang ki poori class (jaise 'bg-white/25') hi pass karo, jodkar mat banao: Tailwind use pehchan nahi paata.
 function CardShine({
   blobTop = 'bg-white/25',
   blobBottom = 'bg-white/10',
@@ -82,58 +95,84 @@ function Chip({ className = '' }: { className?: string }) {
   );
 }
 
-// ======================================================
-// PAGE
-// ======================================================
+const isReady = (a: BrokerAccount) => a.isActive && a.status === ACCOUNT_STATUS.Connected;
 
 export default function TraderDashboard() {
-  // Login wale user ka naam (context se). Card par terminal ke naam ki jagah yahi dikhta hai.
   const { user } = useAuth();
   const loggedInName = (user?.fullName ?? 'Trader').trim().toUpperCase();
 
-  const [accounts, setAccounts] = useState<ConnectedBroker[]>(INITIAL_CONNECTED);
+  const [accounts, setAccounts] = useState<BrokerAccount[]>([]);
+  const [catalog, setCatalog] = useState<BrokerCatalogItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [formBrokerId, setFormBrokerId] = useState<string | null>(null);
   const [engineOn, setEngineOn] = useState(false);
 
-  const brokerById = useMemo(() => new Map(BROKERS.map((b) => [b.id, b])), []);
-  const connectedBrokerIds = useMemo(() => new Set(accounts.map((a) => a.brokerId)), [accounts]);
+  const addedIds = useMemo(() => new Set(accounts.map((a) => a.brokerId)), [accounts]);
 
   const noBroker = accounts.length === 0;
+  const readyCount = accounts.filter(isReady).length;
+  const engineRunning = engineOn && readyCount > 0;
+
+  const load = useCallback(async () => {
+    const [accs, cat] = await loadDashboard();
+    if (accs.status === 'fulfilled') setAccounts(accs.value);
+    else showError(accs.reason);
+    if (cat.status === 'fulfilled') setCatalog(cat.value);
+    else showError(cat.reason);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   // ---------- actions ----------
 
-  const connect = (broker: BrokerInfo) => {
-    setAccounts((list) => [...list, makeDemoAccount(broker)]);
-    setPickerOpen(false);
-    toast.success(`${broker.name} added (demo).`);
+  const connect = async (broker: BrokerCatalogItem) => {
+    // Credentials chahiye to form kholo
+    if (broker.requiresCredentials) {
+      setFormBrokerId(broker.id);
+      return;
+    }
+    setBusy(true);
+    try {
+      await connectBroker({ brokerId: broker.id });
+      toast.success(`${broker.name} added.`);
+      setPickerOpen(false);
+      await load();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const disconnect = (account: ConnectedBroker, broker: BrokerInfo | undefined) => {
-    const name = broker?.name ?? 'this broker';
-    if (!window.confirm(`Disconnect ${name}?`)) return;
-
-    const remaining = accounts.filter((a) => a.id !== account.id);
-    setAccounts(remaining);
-
-    // Koi broker na bache to engine apne aap band
-    if (remaining.length === 0 && engineOn) {
-      setEngineOn(false);
-      toast('Trading engine stopped: no broker is connected.', { id: 'engine-stopped' });
+  const disconnect = async (account: BrokerAccount) => {
+    if (!window.confirm(`Disconnect ${account.brokerName}? Saved credentials will be deleted permanently.`)) return;
+    setBusy(true);
+    try {
+      await disconnectBrokerAccount(account.id);
+      toast.success('Broker removed.');
+      if (engineOn && !accounts.some((a) => a.id !== account.id && isReady(a))) {
+        setEngineOn(false);
+        toast('Trading engine stopped: no broker is connected.', { id: 'engine-stopped' });
+      }
+      await load();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setBusy(false);
     }
   };
 
   const toggleEngine = () => {
-    if (noBroker) return;
-
-    if (!engineOn) {
-      const ok = window.confirm(
-        'Start the trading engine? Your active strategies can place real orders on the connected brokers.',
-      );
-      if (!ok) return;
-    }
-
-    setEngineOn((on) => !on);
-    toast.success(engineOn ? 'Trading engine stopped.' : 'Trading engine started.', { id: 'engine-toggle' });
+    if (!readyCount) return;
+    setEngineOn(!engineRunning);
+    toast.success(engineRunning ? 'Trading engine stopped (demo).' : 'Trading engine started (demo).', {
+      id: 'engine-toggle',
+    });
   };
 
   // ---------- render ----------
@@ -195,21 +234,25 @@ export default function TraderDashboard() {
               id="broker-picker"
               className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
             >
-              <p className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-200">Choose a broker</p>
+              <p className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-200">
+                {catalog.length === 0 ? 'No broker is available right now.' : 'Choose a broker'}
+              </p>
 
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {BROKERS.map((b) => {
-                  const connected = connectedBrokerIds.has(b.id);
+                {catalog.map((b) => {
+                  const added = addedIds.has(b.id);
+                  const available = b.status === BROKER_CATALOG_STATUS.Active;
                   return (
                     <button
                       key={b.id}
                       type="button"
-                      disabled={connected}
-                      onClick={() => connect(b)}
+                      disabled={added || !available || busy}
+                      title={b.statusMessage ?? undefined}
+                      onClick={() => void connect(b)}
                       className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/60 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200 disabled:hover:bg-transparent dark:border-slate-800 dark:hover:border-indigo-400 dark:hover:bg-indigo-500/10 dark:disabled:hover:border-slate-800"
                     >
                       <span
-                        className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white ${ACCENT_GRADIENT[b.accent]}`}
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white ${ACCENT_GRADIENT[accentFor(b.code)]}`}
                         aria-hidden="true"
                       >
                         {b.name.charAt(0)}
@@ -218,16 +261,20 @@ export default function TraderDashboard() {
                         <span className="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                           {b.name}
                         </span>
-                        <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
-                          {b.terminal}
-                        </span>
+                        <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{b.code}</span>
                       </span>
-                      {connected ? (
+                      {added ? (
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                           <Check size={14} aria-hidden="true" /> Added
                         </span>
                       ) : (
-                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">Connect</span>
+                        <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                          {available
+                            ? 'Connect'
+                            : b.status === BROKER_CATALOG_STATUS.ComingSoon
+                              ? 'Coming soon'
+                              : b.status}
+                        </span>
                       )}
                     </button>
                   );
@@ -250,7 +297,7 @@ export default function TraderDashboard() {
         <div className="flex min-w-0 items-center gap-4">
           <span
             className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-              engineOn
+              engineRunning
                 ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
                 : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
             }`}
@@ -262,10 +309,10 @@ export default function TraderDashboard() {
               Trading engine
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              {noBroker
-                ? 'Connect a broker first to start the engine.'
-                : engineOn
-                  ? `Running on ${accounts.length} connected ${accounts.length === 1 ? 'broker' : 'brokers'}.`
+              {!readyCount
+                ? 'You need a connected, active broker to start the engine.'
+                : engineRunning
+                  ? 'Demo only: the engine is not linked yet, no orders are placed.'
                   : 'Stopped. No orders will be placed.'}
             </p>
           </div>
@@ -274,108 +321,118 @@ export default function TraderDashboard() {
         <div className="flex items-center gap-3">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-              engineOn
+              engineRunning
                 ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30'
                 : 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
             }`}
           >
             <span
               className={`size-1.5 rounded-full ${
-                engineOn ? 'animate-pulse bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
+                engineRunning ? 'animate-pulse bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
               }`}
             />
-            {engineOn ? 'ON' : 'OFF'}
+            {engineRunning ? 'ON' : 'OFF'}
           </span>
 
           <button
             type="button"
             role="switch"
-            aria-checked={engineOn}
+            aria-checked={engineRunning}
             aria-labelledby="engine-title"
-            disabled={noBroker}
+            disabled={!readyCount}
             onClick={toggleEngine}
             className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900 ${
-              engineOn ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+              engineRunning ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
             }`}
           >
             <span
               className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${
-                engineOn ? 'translate-x-6' : 'translate-x-1'
+                engineRunning ? 'translate-x-6' : 'translate-x-1'
               }`}
             />
           </button>
         </div>
       </section>
 
-      {/* 3) Connected brokers: ATM jaise cards */}
+      {/* 3) Brokers: ATM jaise cards */}
       <section aria-labelledby="connected-title" className="space-y-3">
         <h2 id="connected-title" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-          Connected brokers ({accounts.length})
+          Your brokers ({accounts.length})
         </h2>
 
-        {noBroker ? (
+        {loading ? (
+          <Loader2 className="mx-auto animate-spin text-slate-400 dark:text-slate-500" size={20} />
+        ) : noBroker ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
             No broker is connected yet. Use the “Add broker” card above.
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {accounts.map((account) => {
-              const broker = brokerById.get(account.brokerId);
-              return (
-                <article
-                  key={account.id}
-                  className={`${ATM_CARD} bg-linear-to-br ${ACCENT_GRADIENT[broker?.accent ?? 'indigo']}`}
-                  aria-label={`${broker?.name ?? 'Broker'} account`}
-                >
-                  <CardShine />
+            {accounts.map((account) => (
+              <article
+                key={account.id}
+                className={`${ATM_CARD} bg-linear-to-br ${ACCENT_GRADIENT[accentFor(account.brokerCode)]}`}
+                aria-label={`${account.brokerName} account`}
+              >
+                <CardShine />
 
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className={`truncate text-base font-bold leading-tight ${EMBOSS}`}>
-                        {broker?.name ?? 'Broker'}
-                      </p>
-                      <p className="truncate text-[11px] text-white/70">{broker?.terminal}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => disconnect(account, broker)}
-                      title="Disconnect"
-                      aria-label={`Disconnect ${broker?.name ?? 'broker'}`}
-                      className="rounded-md p-1 text-white/70 transition hover:bg-white/15 hover:text-white"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className={`truncate text-base font-bold leading-tight ${EMBOSS}`}>{account.brokerName}</p>
+                    <p className="truncate text-[11px] text-white/70">{account.label || account.brokerCode}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => void disconnect(account)}
+                    disabled={busy}
+                    title="Disconnect"
+                    aria-label={`Disconnect ${account.brokerName}`}
+                    className="rounded-md p-1 text-white/70 transition hover:bg-white/15 hover:text-white"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
 
-                  <div className="mt-3 flex items-center gap-3">
-                    <Chip />
-                    <Wifi size={20} className="rotate-90 text-white/80" aria-hidden="true" />
+                <div className="mt-3 flex items-center gap-3">
+                  <Chip />
+                  <Wifi size={20} className="rotate-90 text-white/80" aria-hidden="true" />
+                </div>
+
+                <p className="mt-3 font-mono text-sm tracking-[0.14em] text-white/90">
+                  {maskClientId(account.clientCode ?? '')}
+                </p>
+
+                <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase tracking-widest text-white/60">Terminal name</p>
+                    <p className={`truncate text-sm font-semibold sm:text-base ${EMBOSS}`}>{loggedInName}</p>
                   </div>
-
-                  <p className="mt-3 font-mono text-sm tracking-[0.14em] text-white/90">
-                    {maskClientId(account.clientId)}
-                  </p>
-
-                  <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-widest text-white/60">Terminal name</p>
-                      <p className={`truncate text-sm font-semibold sm:text-base ${EMBOSS}`}>
-                        {account.terminalFullName ?? loggedInName}
-                      </p>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-medium">
-                      <span
-                        className={`size-1.5 rounded-full ${account.sessionActive ? 'bg-emerald-400' : 'bg-amber-400'}`}
-                      />
-                      {account.sessionActive ? 'Connected' : 'Session expired'}
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-medium">
+                    <span
+                      className={`size-1.5 rounded-full ${isReady(account) ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                    />
+                    {account.isActive ? account.status : 'Inactive'}
+                  </span>
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </section>
+
+      {formBrokerId && (
+        <BrokerModal
+          catalog={catalog}
+          account={null}
+          initialBrokerId={formBrokerId}
+          onClose={() => setFormBrokerId(null)}
+          onSaved={() => {
+            setFormBrokerId(null);
+            setPickerOpen(false);
+            void load();
+          }}
+        />
+      )}
     </div>
   );
 }

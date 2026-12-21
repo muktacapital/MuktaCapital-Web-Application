@@ -19,6 +19,8 @@ import ApprovedStrategies from '../features/Trader/pages/ApprovedStrategies';
 import MyStrategies from '../features/Trader/pages/MyStrategies';
 import UserManagement from '../features/admin/page/UserManagement';
 import TraderDashboard from '../features/Trader/pages/TraderDashboard';
+import TraderBrokers from '../features/Trader/pages/TraderBrokers';
+import BrokerManagement from '../features/superadmin/pages/BrokerManagement/BrokerManagement';
 
 export default function AppRoutes() {
   return (
@@ -26,7 +28,7 @@ export default function AppRoutes() {
       {/* Public */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+     
 
       {/* Login zaroori */}
       <Route element={<ProtectedRoute />}>
@@ -71,7 +73,7 @@ export default function AppRoutes() {
               {/* Broker Management */}
               <Route
                 path="brokermanagement"
-                element={<PlaceholderPage title="Broker Management" />}
+                element={<BrokerManagement  />}
               />
               <Route
                 path="brokeraccounts"
@@ -331,7 +333,7 @@ export default function AppRoutes() {
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
-              <Route path="brokers" element={<PlaceholderPage title="Brokers" />} />
+              <Route path="brokers" element={<TraderBrokers/>} />
             </Route>
           </Route>
 
@@ -350,6 +352,7 @@ export default function AppRoutes() {
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
+       <Route path="/unauthorized" element={<UnauthorizedPage />} />
     </Routes>
   );
 }
