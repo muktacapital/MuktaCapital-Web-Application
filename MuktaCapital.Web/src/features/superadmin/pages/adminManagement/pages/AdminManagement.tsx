@@ -387,8 +387,8 @@ const AdminManagement: React.FC = () => {
                       </td>
 
                       <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
-                        {new Date(admin.createdAtUtc).toLocaleDateString()}
-                      </td>
+                        {new Date(admin.createdAtIst).toLocaleDateString()}
+                      </td> 
 
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
