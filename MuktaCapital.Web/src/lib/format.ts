@@ -1,4 +1,6 @@
-const hasTimeZone = (iso: string): boolean => /(Z|[+-]\d{2}:\d{2})$/.test(iso);
+
+const hasTimeZone = (iso: string): boolean =>
+  /(Z|[+-]\d{2}:\d{2})$/i.test(iso);
 
 const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
@@ -6,7 +8,13 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
 });
 
-export const formatDateTime = (iso: string): string => {
+export const formatDateTime = (iso?: string | null): string => {
+  if (!iso || !iso.trim()) return '-';
+
   const normalized = hasTimeZone(iso) ? iso : `${iso}Z`;
-  return dateTimeFormatter.format(new Date(normalized));
+  const date = new Date(normalized);
+
+  if (Number.isNaN(date.getTime())) return '-';
+
+  return dateTimeFormatter.format(date);
 };

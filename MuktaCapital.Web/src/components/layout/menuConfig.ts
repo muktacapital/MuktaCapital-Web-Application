@@ -3,7 +3,9 @@ import { LayoutDashboard, Building2, Users, ShieldCheck, Landmark, TrendingUp, B
   CreditCard,  Wallet,ShieldAlert,Bell,Headset,Settings,KeyRound,ClipboardList,ListChecks,
   BriefcaseBusiness,ChartNoAxesCombined,Receipt,Database,ScrollText,UserCog,FlaskConical,History,
   CircleDollarSign,Network,Webhook,Lock,Banknote,Monitor, Gauge, FileCheck,Package, ChartLine, type LucideIcon,
-  Bug,} from 'lucide-react';
+  Bug,
+  Newspaper,
+  Rss,} from 'lucide-react';
 
 export interface MenuItem {
   to: string;
@@ -24,7 +26,7 @@ export interface MenuSection {
 export const PLATFORM_MENU: readonly MenuItem[] = [
   // Dashboard
   { to: '/superadmin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-
+ { to: '/superadmin/announcements', label: 'Announcements', icon: Rss },
   // Business / Tenant Management
   { to: '/superadmin/businesses', label: 'Business Management', icon: Building2 },
   { to: '/superadmin/tenants', label: 'Tenant Management', icon: Network },
@@ -139,6 +141,7 @@ export const ADMIN_MENU: readonly MenuItem[] = [
 
 export const TRADER_MENU: readonly MenuItem[] = [
   { to: '/trader/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/trader/news', label: 'News', icon: Newspaper },
   { to: '/trader/strategies', label: 'Strategies', icon: TrendingUp },
    { to: '/trader/my-strategies', label: 'My Strategies', icon: TrendingUp },
   { to: '/trader/backtest', label: 'Backtest', icon: FlaskConical },

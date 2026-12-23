@@ -21,6 +21,8 @@ import UserManagement from '../features/admin/page/UserManagement';
 import TraderDashboard from '../features/Trader/pages/TraderDashboard';
 import TraderBrokers from '../features/Trader/pages/TraderBrokers';
 import BrokerManagement from '../features/superadmin/pages/BrokerManagement/BrokerManagement';
+import AnnouncementsPage from '../features/announcements/pages/AnnouncementsPage';
+import SuperAdminAnnouncementsPage from '../features/superadmin/pages/SuperAdminAnnouncements/SuperAdminAnnouncementsPage';
 
 export default function AppRoutes() {
   return (
@@ -43,6 +45,7 @@ export default function AppRoutes() {
               <Route index element={<Navigate to="dashboard" replace />} />
               {/* Dashboard */}
               <Route path="dashboard" element={<PlaceholderPage title="Dashboard" />} />
+              <Route path="announcements" element={<SuperAdminAnnouncementsPage />} />
               {/* Business / Tenant Management */}
               <Route path="businesses" element={<BusinessesPage />} />
               <Route path="businesses/:businessId" element={<BusinessDetailPage />} />
@@ -54,6 +57,7 @@ export default function AppRoutes() {
                 path="rolepermissions"
                 element={<PlaceholderPage title="Role & Permissions" />}
               />
+
               <Route
                 path="kyc"
                 element={<PlaceholderPage title="KYC Management" />}
@@ -330,6 +334,7 @@ export default function AppRoutes() {
               <Route path="dashboard" element={<TraderDashboard />} />   {/* /trader */}
               <Route path="strategies" element={<ApprovedStrategies />} />
               <Route path="my-strategies" element={<MyStrategies />} />
+              <Route path="news" element={<AnnouncementsPage />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PlaceholderPage title="Orders" />} />
               <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
