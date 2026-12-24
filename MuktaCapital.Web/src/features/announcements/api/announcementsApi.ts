@@ -43,7 +43,6 @@ export interface Announcement {
   category: AnnouncementCategory;
   type: AnnouncementType;
   publishedDateUtc: string;
-  isRead: boolean;
   sourceUrl: string | null;
   pdfUrl: string | null;
 }
@@ -59,7 +58,6 @@ export interface AnnouncementQuery {
   stockId?: string;
   exchange?: Exchange;
   category?: AnnouncementCategory;
-  unreadOnly?: boolean;
   fromDate?: string;
   toDate?: string;
   page: number;
@@ -100,7 +98,6 @@ export const listAnnouncements = async (
   stockId: query.stockId,
   exchange: query.exchange,
   category: query.category,
-  isRead: query.unreadOnly ? false : undefined,
   fromDate: query.fromDate,
   toDate: query.toDate,
   page: query.page,
@@ -119,7 +116,3 @@ export const listAnnouncements = async (
   };
 };
 
-/** Mere liye read mark karo. Fail ho to toast nahi (agli load server ki asli state dikha degi). */
-export const markAnnouncementRead = async (id: string): Promise<void> => {
-  await api.post(`/api/announcements/${id}/read`, null, { skipErrorToast: true });
-};
