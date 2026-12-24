@@ -1,14 +1,7 @@
-// src/pages/trader/TraderDashboard.tsx
-// Route: /trader/dashboard
-// Data '../api/TraderDashboard' se aata hai. Styling: sirf Tailwind classes.
-//
-// Upar se neeche:
-//   1) ATM card jaisa "Add broker" card. Ispar click karo to saare brokers dikhte hain.
-//   2) Trading engine ka ON/OFF toggle (abhi sirf UI, engine ki API nahi hai).
-//   3) Jude hue brokers ke ATM jaise cards.
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Trash2, Wifi, Zap } from 'lucide-react';
+import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Power, PowerOff, Wifi, Zap } from 'lucide-react';
 import {
   accentFor,
   connectBroker,
@@ -109,8 +102,15 @@ export default function TraderDashboard() {
   const [formBrokerId, setFormBrokerId] = useState<string | null>(null);
   const [engineOn, setEngineOn] = useState(false);
 
-  const addedIds = useMemo(() => new Set(accounts.map((a) => a.brokerId)), [accounts]);
-
+  //const addedIds = useMemo(() => new Set(accounts.map((a) => a.brokerId)), [accounts]);
+  const addedIds = useMemo(
+    () => new Set(
+      accounts
+        .filter((a) => a.isActive)
+        .map((a) => a.brokerId)
+    ),
+    [accounts]
+  );
   const noBroker = accounts.length === 0;
   const readyCount = accounts.filter(isReady).length;
   const engineRunning = engineOn && readyCount > 0;
@@ -296,11 +296,10 @@ export default function TraderDashboard() {
       >
         <div className="flex min-w-0 items-center gap-4">
           <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-              engineRunning
+            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${engineRunning
                 ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
                 : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-            }`}
+              }`}
           >
             <Zap size={22} aria-hidden="true" />
           </span>
@@ -320,16 +319,14 @@ export default function TraderDashboard() {
 
         <div className="flex items-center gap-3">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-              engineRunning
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${engineRunning
                 ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30'
                 : 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
-            }`}
+              }`}
           >
             <span
-              className={`size-1.5 rounded-full ${
-                engineRunning ? 'animate-pulse bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
-              }`}
+              className={`size-1.5 rounded-full ${engineRunning ? 'animate-pulse bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
+                }`}
             />
             {engineRunning ? 'ON' : 'OFF'}
           </span>
@@ -341,14 +338,12 @@ export default function TraderDashboard() {
             aria-labelledby="engine-title"
             disabled={!readyCount}
             onClick={toggleEngine}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900 ${
-              engineRunning ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
-            }`}
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900 ${engineRunning ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
           >
             <span
-              className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${
-                engineRunning ? 'translate-x-6' : 'translate-x-1'
-              }`}
+              className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${engineRunning ? 'translate-x-6' : 'translate-x-1'
+                }`}
             />
           </button>
         </div>
@@ -384,12 +379,16 @@ export default function TraderDashboard() {
                   <button
                     type="button"
                     onClick={() => void disconnect(account)}
-                    disabled={busy}
-                    title="Disconnect"
+                    disabled={busy || !account.isActive}
+                    title={account.isActive ? 'Disconnect' : 'Please reconnect broker first'}
                     aria-label={`Disconnect ${account.brokerName}`}
-                    className="rounded-md p-1 text-white/70 transition hover:bg-white/15 hover:text-white"
+                    className="rounded-md p-1 text-white/70 transition hover:bg-white/15 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    <Trash2 size={15} />
+                    {account.isActive ? (
+                      <Power size={18} className="text-green-400" />
+                    ) : (
+                      <PowerOff size={18} className="text-red-400" />
+                    )}
                   </button>
                 </div>
 
