@@ -23,6 +23,7 @@ import TraderBrokers from '../features/Trader/pages/TraderBrokers';
 import BrokerManagement from '../features/superadmin/pages/BrokerManagement/BrokerManagement';
 import AnnouncementsPage from '../features/announcements/pages/AnnouncementsPage';
 import SuperAdminAnnouncementsPage from '../features/superadmin/pages/SuperAdminAnnouncements/SuperAdminAnnouncementsPage';
+import { PaperOrdersPage, PaperPortfolioPage } from '../features/Trader/pages/PaperTradingPages';
 
 export default function AppRoutes() {
   return (
@@ -336,8 +337,8 @@ export default function AppRoutes() {
               <Route path="my-strategies" element={<MyStrategies />} />
               <Route path="news" element={<AnnouncementsPage />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
-              <Route path="orders" element={<PlaceholderPage title="Orders" />} />
-              <Route path="portfolio" element={<PlaceholderPage title="Portfolio" />} />
+              <Route path="orders" element={<PaperOrdersPage />} />
+              <Route path="portfolio" element={<PaperPortfolioPage />} />
               <Route path="brokers" element={<TraderBrokers/>} />
             </Route>
           </Route>

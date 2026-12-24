@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Power, PowerOff, Wifi, Zap } from 'lucide-react';
+import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Power, PowerOff, Wifi } from 'lucide-react';
 import {
   accentFor,
   connectBroker,
@@ -100,7 +100,6 @@ export default function TraderDashboard() {
   const [busy, setBusy] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [formBrokerId, setFormBrokerId] = useState<string | null>(null);
-  const [engineOn, setEngineOn] = useState(false);
 
   //const addedIds = useMemo(() => new Set(accounts.map((a) => a.brokerId)), [accounts]);
   const addedIds = useMemo(
@@ -112,8 +111,6 @@ export default function TraderDashboard() {
     [accounts]
   );
   const noBroker = accounts.length === 0;
-  const readyCount = accounts.filter(isReady).length;
-  const engineRunning = engineOn && readyCount > 0;
 
   const load = useCallback(async () => {
     const [accs, cat] = await loadDashboard();
@@ -155,24 +152,12 @@ export default function TraderDashboard() {
     try {
       await disconnectBrokerAccount(account.id);
       toast.success('Broker removed.');
-      if (engineOn && !accounts.some((a) => a.id !== account.id && isReady(a))) {
-        setEngineOn(false);
-        toast('Trading engine stopped: no broker is connected.', { id: 'engine-stopped' });
-      }
       await load();
     } catch (e) {
       showError(e);
     } finally {
       setBusy(false);
     }
-  };
-
-  const toggleEngine = () => {
-    if (!readyCount) return;
-    setEngineOn(!engineRunning);
-    toast.success(engineRunning ? 'Trading engine stopped (demo).' : 'Trading engine started (demo).', {
-      id: 'engine-toggle',
-    });
   };
 
   // ---------- render ----------
@@ -185,7 +170,7 @@ export default function TraderDashboard() {
           <LayoutDashboard size={22} className="text-indigo-600 dark:text-indigo-400" /> Dashboard
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Connect your brokers and switch the trading engine on or off.
+          Connect your brokers and manage your trading setup.
         </p>
       </div>
 
@@ -286,66 +271,6 @@ export default function TraderDashboard() {
               Click the card to see every broker you can connect.
             </p>
           )}
-        </div>
-      </section>
-
-      {/* 2) Trading engine toggle */}
-      <section
-        aria-labelledby="engine-title"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-      >
-        <div className="flex min-w-0 items-center gap-4">
-          <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${engineRunning
-                ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
-                : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-              }`}
-          >
-            <Zap size={22} aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="engine-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Trading engine
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {!readyCount
-                ? 'You need a connected, active broker to start the engine.'
-                : engineRunning
-                  ? 'Demo only: the engine is not linked yet, no orders are placed.'
-                  : 'Stopped. No orders will be placed.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${engineRunning
-                ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30'
-                : 'bg-slate-100 text-slate-600 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
-              }`}
-          >
-            <span
-              className={`size-1.5 rounded-full ${engineRunning ? 'animate-pulse bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
-                }`}
-            />
-            {engineRunning ? 'ON' : 'OFF'}
-          </span>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={engineRunning}
-            aria-labelledby="engine-title"
-            disabled={!readyCount}
-            onClick={toggleEngine}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900 ${engineRunning ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-          >
-            <span
-              className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${engineRunning ? 'translate-x-6' : 'translate-x-1'
-                }`}
-            />
-          </button>
         </div>
       </section>
 

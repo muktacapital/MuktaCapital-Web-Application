@@ -1,7 +1,9 @@
-import { ChevronDown, LogOut, Menu, Search, SearchX, TrendingUp, User, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Power, PowerOff, Search, SearchX, TrendingUp, User, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
+import toast from 'react-hot-toast';
+import { getPaperTradingStatus, setPaperTradingEnabled } from '../../features/Trader/api/PaperTrading';
 import type { MenuSection } from './menuConfig';
 import SupportSessionBanner from './SupportSessionBanner';
 import ThemeToggle from './ThemeToggle';
@@ -209,6 +211,24 @@ function SidebarContent({ panelName, sections, onNavigate, onClose }: SidebarCon
   );
 }
 
+function PaperTradingHeaderToggle({ enabled, loading, busy, onToggle }: {
+  enabled: boolean;
+  loading: boolean;
+  busy: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-2" title="Virtual orders only; no live broker orders are sent">
+      <span className="hidden text-xs font-semibold text-slate-500 sm:inline dark:text-slate-400">Paper</span>
+      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{enabled ? 'ON' : 'OFF'}</span>
+      <button type="button" role="switch" aria-label="Paper trading" aria-checked={enabled} disabled={loading || busy} onClick={onToggle}
+        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:focus-visible:ring-offset-slate-900 ${enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}>
+        <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
+      </button>
+      {enabled ? <Power className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <PowerOff className="size-4 text-slate-400" aria-hidden="true" />}
+    </div>
+  );
+}
 interface AppShellProps {
   panelName: string;
   sections: readonly MenuSection[];
@@ -217,7 +237,36 @@ interface AppShellProps {
 /** Left sidebar + top bar + content area. Admin/Trader/Viewer/SuperAdmin layouts isi ko alag menu ke saath use karte hain. */
 export default function AppShell({ panelName, sections }: AppShellProps) {
   const { user, supportSession } = useAuth();
+  const isTrader = user?.role?.toLowerCase() === 'trader';
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paperEnabled, setPaperEnabled] = useState(false);
+  const [paperLoading, setPaperLoading] = useState(isTrader);
+  const [paperBusy, setPaperBusy] = useState(false);
+
+  useEffect(() => {
+    if (!isTrader) return;
+    let active = true;
+    getPaperTradingStatus()
+      .then((status) => { if (active) setPaperEnabled(status.isEnabled); })
+      .catch(() => { if (active) toast.error('Paper trading status load nahi hua.'); })
+      .finally(() => { if (active) setPaperLoading(false); });
+    return () => { active = false; };
+  }, [isTrader]);
+
+  const togglePaper = async () => {
+    if (paperLoading || paperBusy) return;
+    setPaperBusy(true);
+    try {
+      const status = await setPaperTradingEnabled(!paperEnabled);
+      setPaperEnabled(status.isEnabled);
+      window.dispatchEvent(new Event('paper-trading-mode-changed'));
+      toast.success(status.isEnabled ? 'Paper trading enabled.' : 'Paper trading stopped. Open positions remain open.');
+    } catch {
+      // The shared Axios client already displays the API error.
+    } finally {
+      setPaperBusy(false);
+    }
+  };
 
   // Mobile menu Esc dabane par band ho
   useEffect(() => {
@@ -277,6 +326,7 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
             </p>
 
             <div className="ml-auto flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              {isTrader && <PaperTradingHeaderToggle enabled={paperEnabled} loading={paperLoading} busy={paperBusy} onToggle={() => void togglePaper()} />}
               <ThemeToggle />
               <span className="hidden sm:inline">{user?.fullName}</span>
               <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
