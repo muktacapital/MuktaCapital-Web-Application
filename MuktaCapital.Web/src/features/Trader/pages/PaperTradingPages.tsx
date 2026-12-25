@@ -6,11 +6,12 @@ import { formatDateTime } from '../../../lib/format';
 import { listBrokerAccounts, type BrokerAccount } from '../api/TraderBrokers';
 import {
   getPaperTradingStatus,
-  listPaperOrders,
   placePaperOrder,
   type PaperOrder,
   type PaperTradingStatus,
 } from '../api/PaperTrading';
+import { getTraderOrders, getTraderPortfolio } from '../api/TradingMode';
+import { useTradingMode } from '../../../store/TradingModeContext';
 
 const money = (value: number) => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 2,
@@ -23,6 +24,8 @@ export function PaperOrdersPage() {
   const [status, setStatus] = useState<PaperTradingStatus | null>(null);
   const [orders, setOrders] = useState<PaperOrder[]>([]);
   const [liveAccounts, setLiveAccounts] = useState<BrokerAccount[]>([]);
+  const { mode, loading: modeLoading } = useTradingMode();
+  const isPaperMode = mode ? mode.tradingMode === 1 : null;
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [symbol, setSymbol] = useState('');
@@ -33,12 +36,13 @@ export function PaperOrdersPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const nextStatus = await getPaperTradingStatus();
-      setStatus(nextStatus);
-      if (nextStatus.isEnabled) {
-        setLiveAccounts([]);
-        setOrders(await listPaperOrders());
+      if (isPaperMode === null) return;
+      if (isPaperMode) {
+        const nextStatus = await getPaperTradingStatus();
+        setStatus(nextStatus);
+        setOrders(await getTraderOrders());
       } else {
+        setStatus(null);
         setOrders([]);
         setLiveAccounts(await listBrokerAccounts());
       }
@@ -47,13 +51,17 @@ export function PaperOrdersPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isPaperMode]);
 
   useEffect(() => {
     void refresh();
     window.addEventListener('paper-trading-mode-changed', refresh);
     return () => window.removeEventListener('paper-trading-mode-changed', refresh);
   }, [refresh]);
+
+  if (isPaperMode === null) {
+    return <main className="mx-auto max-w-7xl p-4 sm:p-6">{modeLoading ? <Loader2 className="mx-auto animate-spin text-slate-400" /> : <div className={card}>Trading mode load nahi hua. Page refresh karke dobara try karein.</div>}</main>;
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -79,7 +87,7 @@ export function PaperOrdersPage() {
     }
   };
 
-  if (!loading && status && !status.isEnabled) {
+  if (!loading && isPaperMode === false) {
     const activeAccounts = liveAccounts.filter((account) => account.isActive && account.status === 'Connected');
     return (
       <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
@@ -164,22 +172,33 @@ export function PaperPortfolioPage() {
   const [status, setStatus] = useState<PaperTradingStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [liveAccounts, setLiveAccounts] = useState<BrokerAccount[]>([]);
+  const { mode, loading: modeLoading } = useTradingMode();
+  const isPaperMode = mode ? mode.tradingMode === 1 : null;
   const refresh = useCallback(async () => {
     try {
-      const nextStatus = await getPaperTradingStatus();
-      setStatus(nextStatus);
-      setLiveAccounts(nextStatus.isEnabled ? [] : await listBrokerAccounts());
+      if (isPaperMode === null) return;
+      if (isPaperMode) {
+        setStatus(await getTraderPortfolio());
+        setLiveAccounts([]);
+      } else {
+        setStatus(null);
+        setLiveAccounts(await listBrokerAccounts());
+      }
     }
     catch { toast.error('Portfolio load nahi hua.'); }
     finally { setLoading(false); }
-  }, []);
+  }, [isPaperMode]);
   useEffect(() => {
     void refresh();
     window.addEventListener('paper-trading-mode-changed', refresh);
     return () => window.removeEventListener('paper-trading-mode-changed', refresh);
   }, [refresh]);
 
-  if (!loading && status && !status.isEnabled) {
+  if (isPaperMode === null) {
+    return <main className="mx-auto max-w-7xl p-4 sm:p-6">{modeLoading ? <Loader2 className="mx-auto animate-spin text-slate-400" /> : <div className={card}>Trading mode load nahi hua. Page refresh karke dobara try karein.</div>}</main>;
+  }
+
+  if (!loading && isPaperMode === false) {
     const activeAccounts = liveAccounts.filter((account) => account.isActive && account.status === 'Connected');
     return (
       <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">

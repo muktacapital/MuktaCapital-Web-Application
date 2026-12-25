@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/useAuth';
 import toast from 'react-hot-toast';
-import { getPaperTradingStatus, setPaperTradingEnabled } from '../../features/Trader/api/PaperTrading';
+import { setPaperTradingEnabled } from '../../features/Trader/api/PaperTrading';
+import { useTradingMode } from '../../store/TradingModeContext';
 import type { MenuSection } from './menuConfig';
 import SupportSessionBanner from './SupportSessionBanner';
 import ThemeToggle from './ThemeToggle';
@@ -237,28 +238,23 @@ interface AppShellProps {
 /** Left sidebar + top bar + content area. Admin/Trader/Viewer/SuperAdmin layouts isi ko alag menu ke saath use karte hain. */
 export default function AppShell({ panelName, sections }: AppShellProps) {
   const { user, supportSession } = useAuth();
-  const isTrader = user?.role?.toLowerCase() === 'trader';
+  const isTrader = !supportSession && user?.role?.toLowerCase() === 'trader';
+  const { mode, loading: paperLoading, setMode } = useTradingMode();
+  const paperEnabled = mode?.tradingMode === 1;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [paperEnabled, setPaperEnabled] = useState(false);
-  const [paperLoading, setPaperLoading] = useState(isTrader);
   const [paperBusy, setPaperBusy] = useState(false);
-
-  useEffect(() => {
-    if (!isTrader) return;
-    let active = true;
-    getPaperTradingStatus()
-      .then((status) => { if (active) setPaperEnabled(status.isEnabled); })
-      .catch(() => { if (active) toast.error('Paper trading status load nahi hua.'); })
-      .finally(() => { if (active) setPaperLoading(false); });
-    return () => { active = false; };
-  }, [isTrader]);
 
   const togglePaper = async () => {
     if (paperLoading || paperBusy) return;
     setPaperBusy(true);
     try {
       const status = await setPaperTradingEnabled(!paperEnabled);
-      setPaperEnabled(status.isEnabled);
+      setMode({
+        tradingMode: status.isEnabled ? 1 : 2,
+        selectedBrokerAccountId: null,
+        brokerCode: null,
+        brokerName: null,
+      });
       window.dispatchEvent(new Event('paper-trading-mode-changed'));
       toast.success(status.isEnabled ? 'Paper trading enabled.' : 'Paper trading stopped. Open positions remain open.');
     } catch {
