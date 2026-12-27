@@ -15,6 +15,7 @@ import {
   type ManagedRole,
   type ManagedUser,
 } from '../api/UserManagement';
+import { SearchInput, Select, Button } from '../../../design-system';
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai,
 // isliye catch mein sirf loading band karte hain. Sirf success toast yahan se aate hain.
@@ -144,14 +145,9 @@ export default function UserManagement() {
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
           />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name or email"
-            className={`${INPUT_CLASS} pl-9 pr-3`}
-          />
+          <SearchInput id="txtAdminUserSearch" value={searchInput} onChange={setSearchInput} placeholder="Search by name or email" />
         </div>
-        <select
+        <Select id="ddlAdminUserRole"
           value={role}
           onChange={(e) => {
             setRole(e.target.value);
@@ -165,8 +161,8 @@ export default function UserManagement() {
               {r}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select id="ddlAdminUserStatus"
           value={activeFilter}
           onChange={(e) => {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
@@ -177,14 +173,14 @@ export default function UserManagement() {
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>
           <option value="false">Inactive only</option>
-        </select>
-        <button
+        </Select>
+        <Button id="btnRefreshAdminUsers" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       {/* Table */}

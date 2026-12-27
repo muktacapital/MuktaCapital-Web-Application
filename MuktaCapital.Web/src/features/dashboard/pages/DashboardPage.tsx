@@ -1,6 +1,7 @@
-import { LogOut, TrendingUp, User } from 'lucide-react';
+import { LogOut, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../store/useAuth';
+import { Avatar, Badge, Button } from '../../../design-system';
 
 // Sirf un roles ke liye jinka apna layout nahi hai (jaise Viewer)
 export default function DashboardPage() {
@@ -27,21 +28,20 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 text-sm text-slate-700 sm:flex dark:text-slate-300">
-              <User className="size-4" aria-hidden="true" />
+              <Avatar id="avatarDashboardUser" name={user?.fullName ?? 'User'} />
               <span>{user?.fullName}</span>
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                {user?.role}
-              </span>
+              <Badge id="badgeDashboardRole" tone="neutral">{user?.role}</Badge>
             </div>
 
-            <button
+            <Button
+              id="btnDashboardLogout"
+              variant="outline"
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              <LogOut className="size-4" aria-hidden="true" />
+              <LogOut size={20} aria-hidden="true" />
               Logout
-            </button>
+            </Button>
           </div>
         </div>
       </header>

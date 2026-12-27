@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { createStrategy, deleteStrategy, getStrategy, getStrategyTypes, listStrategies, setStrategyActive, STATUS_FILTER_OPTIONS, STRATEGY_STATUS, submitStrategy, updateStrategy, withdrawStrategy, type SaveStrategyRequest, type StrategyDetail, type StrategyListItem, type StrategyParameters, type StrategyTypeDto } from '../api/AdminStrategies';
+import { Button, Input, SearchInput, Select, Textarea } from '../../../design-system';
 
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai,
@@ -221,26 +222,21 @@ export default function AdminStrategies() {
             Create a strategy, test it, then send it to the Super Admin for approval.
           </p>
         </div>
-        <button
+        <Button id="btnCreateAdminStrategy"
           onClick={openCreate}
           className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-slate-900"
         >
           <Plus size={16} /> New strategy
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-          />
+          <SearchInput id="txtAdminStrategySearch" value={searchInput} onChange={setSearchInput} placeholder="Search by name" />
         </div>
-        <select
+        <Select id="ddlAdminStrategyStatus"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
@@ -254,8 +250,8 @@ export default function AdminStrategies() {
               {statusLabel(s)}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select id="ddlAdminStrategyActiveFilter"
           value={activeFilter}
           onChange={(e) => {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
@@ -266,14 +262,14 @@ export default function AdminStrategies() {
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>
           <option value="false">Inactive only</option>
-        </select>
-        <button
+        </Select>
+        <Button id="btnRefreshAdminStrategies" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
@@ -432,7 +428,7 @@ function StrategyRow({ s, busy, onEdit, onDelete, onSubmit, onWithdraw, onToggle
           <button className={iconBtn} title="Test strategy" disabled={busy} onClick={onTest}>
             <FlaskConical size={16} />
           </button>
-          <button
+          <button id="btnCloseAdminStrategyDialog"
             className={iconBtn}
             title={pending ? 'Withdraw it first to edit' : 'Edit'}
             disabled={busy || pending}
@@ -616,7 +612,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
 
           <div>
             <label className={label}>Name</label>
-            <input
+            <Input id="txtAdminStrategyName"
               className={input}
               value={form.name}
               maxLength={200}
@@ -627,7 +623,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
 
           <div>
             <label className={label}>Description</label>
-            <textarea
+            <Textarea id="txtAdminStrategyDescription"
               className={input}
               rows={2}
               maxLength={1000}
@@ -640,7 +636,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-3">
               <label className={label}>Strategy type</label>
-              <select
+              <Select id="ddlAdminStrategyType"
                 className={input}
                 value={form.strategyType}
                 onChange={(e) => onTypeChange(e.target.value)}
@@ -650,14 +646,14 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
                     {t.displayName}
                   </option>
                 ))}
-              </select>
+              </Select>
               {selectedType?.description && (
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{selectedType.description}</p>
               )}
             </div>
             <div className="sm:col-span-2">
               <label className={label}>Default symbol</label>
-              <input
+              <Input id="txtAdminStrategySymbol"
                 className={input}
                 maxLength={50}
                 value={form.defaultSymbol}
@@ -667,7 +663,7 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
             </div>
             <div>
               <label className={label}>Time frame</label>
-              <input
+              <Input id="txtAdminStrategyTimeFrame"
                 className={input}
                 list="tf-options"
                 maxLength={20}
@@ -696,16 +692,16 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
                         {key}
                       </label>
                       {isBool ? (
-                        <select
+                        <Select id={`ddlAdminStrategyParameter-${key}`}
                           className={input}
                           value={form.params[key]}
                           onChange={(e) => set('params', { ...form.params, [key]: e.target.value })}
                         >
                           <option value="true">Yes</option>
                           <option value="false">No</option>
-                        </select>
+                        </Select>
                       ) : (
-                        <input
+                        <Input id={`txtAdminStrategyParameter-${key}`}
                           className={input}
                           type={isNum ? 'number' : 'text'}
                           step="any"
@@ -722,29 +718,29 @@ function StrategyFormModal({ types, editing, onClose, onSaved }: ModalProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-5 py-4 dark:border-slate-700">
-          <button
+          <Button id="btnCancelAdminStrategy" variant="outline"
             onClick={onClose}
             disabled={saving}
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button id="btnSaveAdminStrategyDraft" variant="outline"
             onClick={() => void save(false)}
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-lg border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 dark:border-indigo-400 dark:text-indigo-300 dark:hover:bg-indigo-500/10"
           >
             {saving && !submitAfter && <Loader2 size={14} className="animate-spin" />}
             {editing ? 'Save changes' : 'Save as draft'}
-          </button>
-          <button
+          </Button>
+          <Button id="btnSaveAndSubmitAdminStrategy"
             onClick={() => void save(true)}
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             {saving && submitAfter ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
             Save and send for approval
-          </button>
+          </Button>
         </div>
       </div>
     </div>

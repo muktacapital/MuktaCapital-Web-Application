@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, ChevronDown, LayoutDashboard, Loader2, Plus, Power, PowerOff, Wifi } from 'lucide-react';
+import { Check, ChevronDown, LayoutDashboard, Plus, Power, PowerOff, Wifi } from 'lucide-react';
 import {
   accentFor,
   connectBroker,
@@ -15,6 +15,7 @@ import {
 import { ACCOUNT_STATUS, BROKER_CATALOG_STATUS } from '../api/TraderBrokers';
 import { useAuth } from '../../../store/useAuth';
 import { BrokerModal } from './TraderBrokers';
+import { LoadingState } from '../../../design-system';
 
 const ACCENT_GRADIENT: Record<BrokerAccent, string> = {
   indigo: 'from-indigo-600 to-indigo-900',
@@ -281,7 +282,7 @@ export default function TraderDashboard() {
         </h2>
 
         {loading ? (
-          <Loader2 className="mx-auto animate-spin text-slate-400 dark:text-slate-500" size={20} />
+          <LoadingState label="Loading dashboard..." />
         ) : noBroker ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
             No broker is connected yet. Use the “Add broker” card above.

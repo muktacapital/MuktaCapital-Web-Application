@@ -18,6 +18,7 @@ import {
 import type { StrategyParameters, StrategyTypeDto } from '../../admin/api/AdminStrategies';
 import { createMyStrategy, deleteMyStrategy, getMyStrategyTypes, listMyStrategies, setMyStrategyActive, testMyOwnStrategy, updateMyStrategy, type MyStrategy } from '../api/TraderMyStrategies';
 import { formatDateTime, StrategyTestPanel } from '../../strategies/StrategyParts';
+import { Button, SearchInput } from '../../../design-system';
 
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai.
@@ -159,7 +160,7 @@ export default function MyStrategies() {
             Your own strategies. Only you can see them, and they need no approval.
           </p>
         </div>
-        <button
+        <Button id="btnCreateMyStrategy"
           onClick={() => {
             setEditing(null);
             setFormOpen(true);
@@ -167,7 +168,7 @@ export default function MyStrategies() {
           className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
         >
           <Plus size={16} /> New strategy
-        </button>
+        </Button>
       </div>
 
       <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
@@ -176,20 +177,15 @@ export default function MyStrategies() {
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
           />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or type"
-            className={`${INPUT_CLASS} pl-9 pr-3`}
-          />
+          <SearchInput id="txtMyStrategySearch" value={search} onChange={setSearch} placeholder="Search by name or type" />
         </div>
-        <button
+        <Button id="btnRefreshMyStrategies" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">

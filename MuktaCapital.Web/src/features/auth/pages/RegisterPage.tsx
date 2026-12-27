@@ -85,6 +85,7 @@ export default function RegisterPage() {
 
         <FormField
           label="Company name"
+          id="txtRegisterBusinessName"
           icon={Building2}
           autoComplete="organization"
           error={errors.businessName?.message}
@@ -92,6 +93,7 @@ export default function RegisterPage() {
         />
         <FormField
           label="Full name"
+          id="txtRegisterFullName"
           icon={User}
           autoComplete="name"
           error={errors.fullName?.message}
@@ -100,6 +102,7 @@ export default function RegisterPage() {
 
         <FormField
           label="Email"
+          id="txtRegisterEmail"
           icon={Mail}
           type="email"
           autoComplete="email"
@@ -109,6 +112,7 @@ export default function RegisterPage() {
 
         <FormField
           label="Password"
+          id="txtRegisterPassword"
           icon={Lock}
           type="password"
           autoComplete="new-password"
@@ -118,6 +122,7 @@ export default function RegisterPage() {
 
         <FormField
           label="Confirm password"
+          id="txtRegisterConfirmPassword"
           icon={Lock}
           type="password"
           autoComplete="new-password"
@@ -125,7 +130,7 @@ export default function RegisterPage() {
           {...register('confirmPassword')}
         />
 
-        <SubmitButton loading={isSubmitting} loadingText="Creating account...">
+        <SubmitButton id="btnRegisterSubmit" loading={isSubmitting} loadingText="Creating account...">
           Register
         </SubmitButton>
       </form>

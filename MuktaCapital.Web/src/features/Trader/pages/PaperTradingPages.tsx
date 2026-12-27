@@ -12,6 +12,7 @@ import {
 } from '../api/PaperTrading';
 import { getTraderOrders, getTraderPortfolio } from '../api/TradingMode';
 import { useTradingMode } from '../../../store/TradingModeContext';
+import { Badge, Button, EmptyState, FormField, Input, LoadingState, Select } from '../../../design-system';
 
 const money = (value: number) => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 2,
@@ -60,7 +61,7 @@ export function PaperOrdersPage() {
   }, [refresh]);
 
   if (isPaperMode === null) {
-    return <main className="mx-auto max-w-7xl p-4 sm:p-6">{modeLoading ? <Loader2 className="mx-auto animate-spin text-slate-400" /> : <div className={card}>Trading mode load nahi hua. Page refresh karke dobara try karein.</div>}</main>;
+    return <main className="mx-auto max-w-7xl p-4 sm:p-6">{modeLoading ? <LoadingState /> : <div className={card}>Trading mode load nahi hua. Page refresh karke dobara try karein.</div>}</main>;
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -116,34 +117,22 @@ export function PaperOrdersPage() {
             <p className="text-xs text-slate-500 dark:text-slate-400">Virtual cash</p>
             <p className="font-semibold text-slate-900 dark:text-slate-100">{status ? money(status.cashBalance) : '—'}</p>
           </div>
-          <span className={`ml-3 rounded-full px-2.5 py-1 text-xs font-semibold ${status?.isEnabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>
-            Paper {status?.isEnabled ? 'ON' : 'OFF'}
-          </span>
+          <Badge tone={status?.isEnabled ? 'success' : 'neutral'}>Paper {status?.isEnabled ? 'ON' : 'OFF'}</Badge>
         </div>
         <Link to="/trader/portfolio" className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">View portfolio</Link>
       </section>
 
       <form onSubmit={(event) => void submit(event)} className={`${card} grid gap-4 sm:grid-cols-2 lg:grid-cols-6`}>
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Symbol
-          <input className={field} value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="RELIANCE" required maxLength={50} />
-        </label>
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Exchange
-          <select className={field} value={exchange} onChange={(e) => setExchange(e.target.value)}><option>NSE</option><option>BSE</option></select>
-        </label>
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Side
-          <select className={field} value={side} onChange={(e) => setSide(Number(e.target.value))}><option value={1}>Buy</option><option value={2}>Sell</option></select>
-        </label>
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Quantity
-          <input className={field} type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
-        </label>
-        <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Reference price (₹)
-          <input className={field} type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
-        </label>
+        <FormField id="fldPaperOrderSymbol" label="Symbol"><Input id="txtPaperOrderSymbol" className={field} value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="RELIANCE" required maxLength={50} /></FormField>
+        <FormField id="fldPaperOrderExchange" label="Exchange"><Select id="ddlPaperOrderExchange" className={field} value={exchange} onChange={(e) => setExchange(e.target.value)}><option>NSE</option><option>BSE</option></Select></FormField>
+        <FormField id="fldPaperOrderSide" label="Side"><Select id="ddlPaperOrderSide" className={field} value={side} onChange={(e) => setSide(Number(e.target.value))}><option value={1}>Buy</option><option value={2}>Sell</option></Select></FormField>
+        <FormField id="fldPaperOrderQuantity" label="Quantity"><Input id="numPaperOrderQuantity" className={field} type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required /></FormField>
+        <FormField id="fldPaperOrderPrice" label="Reference price (₹)"><Input id="numPaperOrderPrice" className={field} type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required /></FormField>
         <div className="flex items-end">
-          <button type="submit" disabled={!status?.isEnabled || submitting} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <Button id="btnPlacePaperOrder" type="submit" disabled={!status?.isEnabled || submitting} className="w-full">
             {submitting ? <Loader2 size={16} className="animate-spin" /> : side === 1 ? <ArrowUpRight size={16} /> : <ArrowDownLeft size={16} />}
             Place {side === 1 ? 'buy' : 'sell'}
-          </button>
+          </Button>
         </div>
         {!status?.isEnabled && <p className="text-xs text-amber-700 dark:text-amber-300 sm:col-span-2 lg:col-span-6">Dashboard se Paper Trading ON karke order place karein.</p>}
       </form>
@@ -151,9 +140,9 @@ export function PaperOrdersPage() {
       <section className={card}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">Order history</h2>
-          <button type="button" onClick={() => void refresh()} disabled={loading} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800" aria-label="Refresh orders"><RefreshCw size={16} /></button>
+          <Button id="btnRefreshPaperOrders" type="button" variant="ghost" onClick={() => void refresh()} disabled={loading} aria-label="Refresh orders"><RefreshCw size={20} /></Button>
         </div>
-        {loading ? <Loader2 className="mx-auto animate-spin text-slate-400" /> : orders.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">No paper orders yet.</p> : (
+        {loading ? <LoadingState label="Loading orders..." /> : orders.length === 0 ? <EmptyState title="No paper orders yet." /> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm">
             <thead className="text-xs uppercase text-slate-500"><tr><th className="pb-3">Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Fill price</th><th>Status</th></tr></thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">{orders.map((order) => <tr key={order.id}>

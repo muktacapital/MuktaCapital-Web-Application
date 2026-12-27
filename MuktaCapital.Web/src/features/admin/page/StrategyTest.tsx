@@ -7,6 +7,7 @@ import { TestResultView } from '../../strategies/StrategyParts';
 import { ArrowLeft, FlaskConical, Loader2, Play, } from 'lucide-react';
 import { listStrategies, type StrategyListItem } from '../api/AdminStrategies';
 import { parseCandlesCsv, testStrategy, type CandleInput, type StrategyTestRequest, type StrategyTestResult } from '../api/StrategyTest';
+import { Button, Input, Select, Textarea } from '../../../design-system';
 
 // NOTE: path apne project ke hisaab se badlo (jahan StrategyParts.tsx rakhi hai)
 
@@ -151,7 +152,7 @@ export default function StrategyTest() {
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
           <div>
             <label className={label}>Strategy</label>
-            <select
+            <Select id="ddlAdminStrategyTestTarget"
               className={input}
               value={selectedId}
               disabled={loadingList}
@@ -163,14 +164,14 @@ export default function StrategyTest() {
                   {s.name} ({s.status === 'PendingApproval' ? 'Pending' : s.status})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className={label}>Candle data</label>
             <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm dark:bg-slate-800">
               {(['saved', 'csv'] as const).map((s) => (
-                <button
+                <Button id={`btnAdminStrategyTestSource-${s}`}
                   key={s}
                   onClick={() => setSource(s)}
                   className={`rounded-md py-1.5 font-medium transition ${
@@ -180,7 +181,7 @@ export default function StrategyTest() {
                   }`}
                 >
                   {s === 'saved' ? 'Saved market data' : 'Paste candles'}
-                </button>
+                </Button>
               ))}
             </div>
             {source === 'saved' && (
@@ -192,7 +193,7 @@ export default function StrategyTest() {
 
           <div>
             <label className={label}>Symbol</label>
-            <input
+            <Input id="txtAdminStrategyTestSymbol"
               className={input}
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
@@ -204,11 +205,11 @@ export default function StrategyTest() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={label}>From</label>
-                <input type="date" className={input} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                <Input id="dtAdminStrategyTestFrom" type="date" className={input} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
               </div>
               <div>
                 <label className={label}>To</label>
-                <input type="date" className={input} value={toDate} onChange={(e) => setToDate(e.target.value)} />
+                <Input id="dtAdminStrategyTestTo" type="date" className={input} value={toDate} onChange={(e) => setToDate(e.target.value)} />
               </div>
               <p className="col-span-2 -mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Leave dates empty to use all saved candles.
@@ -217,7 +218,7 @@ export default function StrategyTest() {
           ) : (
             <div>
               <label className={label}>Candles (CSV)</label>
-              <textarea
+              <Textarea id="txtAdminStrategyTestCandles"
                 className={`${input} font-mono text-xs`}
                 rows={8}
                 value={csv}
@@ -231,30 +232,30 @@ export default function StrategyTest() {
           <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div>
               <label className={label}>Initial capital</label>
-              <input className={input} type="number" value={initialCapital} onChange={(e) => setInitialCapital(e.target.value)} />
+              <Input id="numAdminStrategyTestCapital" className={input} type="number" value={initialCapital} onChange={(e) => setInitialCapital(e.target.value)} />
             </div>
             <div>
               <label className={label}>Quantity</label>
-              <input className={input} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+              <Input id="numAdminStrategyTestQuantity" className={input} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
             </div>
             <div>
               <label className={label}>Commission per order</label>
-              <input className={input} type="number" value={commission} onChange={(e) => setCommission(e.target.value)} />
+              <Input id="numAdminStrategyTestCommission" className={input} type="number" value={commission} onChange={(e) => setCommission(e.target.value)} />
             </div>
             <div>
               <label className={label}>Slippage (bps)</label>
-              <input className={input} type="number" value={slippage} onChange={(e) => setSlippage(e.target.value)} />
+              <Input id="numAdminStrategyTestSlippage" className={input} type="number" value={slippage} onChange={(e) => setSlippage(e.target.value)} />
             </div>
           </div>
 
-          <button
+          <Button id="btnRunAdminStrategyTest"
             onClick={() => void run()}
             disabled={running}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             {running ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
             {running ? 'Running test…' : 'Run test'}
-          </button>
+          </Button>
         </div>
 
         {/* ---------- Right: result ---------- */}

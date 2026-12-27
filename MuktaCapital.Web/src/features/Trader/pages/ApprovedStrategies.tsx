@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BadgeCheck, FlaskConical, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { getApprovedStrategy, listApprovedStrategies, testApprovedStrategy, type TraderStrategy } from '../api/TraderStrategies';
 import { formatDateTime, StrategyTestPanel } from '../../strategies/StrategyParts';
+import { Badge, Button, EmptyState, Input, LoadingState } from '../../../design-system';
 
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai.
@@ -61,32 +62,27 @@ export default function ApprovedStrategies() {
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"
           />
-          <input
+          <Input
+            id="txtApprovedStrategySearch"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, type or symbol"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
+            className="pl-9 pr-3"
           />
         </div>
-        <button
+        <Button id="btnRefreshApprovedStrategies" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       {loading && items.length === 0 ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="animate-spin text-indigo-600 dark:text-indigo-400" size={24} />
-        </div>
+        <LoadingState label="Loading strategies..." />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-          {items.length === 0
-            ? 'No approved strategies are live right now.'
-            : 'No strategies match your search.'}
-        </div>
+        <EmptyState title={items.length === 0 ? 'No approved strategies are live right now.' : 'No strategies match your search.'} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => (
@@ -96,9 +92,7 @@ export default function ApprovedStrategies() {
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-semibold text-slate-900 dark:text-slate-100">{s.name}</h3>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30">
-                  Live
-                </span>
+                <Badge id={`badgeApprovedStrategyLive-${s.id}`} tone="success">Live</Badge>
               </div>
               <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-slate-500 dark:text-slate-400">
                 {s.description || 'No description.'}

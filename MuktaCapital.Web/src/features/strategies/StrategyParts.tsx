@@ -1,10 +1,4 @@
-// src/components/strategy/StrategyParts.tsx
-// Super Admin aur Trader ke pages ke shared hisse: StatusBadge, StrategyInfo, StrategyTestPanel
-// Test result mein lightweight-charts (v5): candlestick + trade markers + equity curve,
-// hover (computer) ya tap (mobile) par candle ki date aur OHLC dikhti hai.
-// Dark mode: classes ke saath chart ke rang bhi theme ke hisaab se badalte hain.
-//
-// Install:  npm i lightweight-charts
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { AlertTriangle, CheckCircle2, Loader2, Play } from 'lucide-react';
@@ -24,6 +18,7 @@ import {
 } from 'lightweight-charts';
 import { STRATEGY_STATUS, type StrategyDetail } from '../admin/api/AdminStrategies';
 import { parseCandlesCsv, type CandleInput, type StrategyTestRequest, type StrategyTestResult, type StrategyTestTrade } from '../admin/api/StrategyTest';
+import { Badge, Button, Input, Textarea } from '../../design-system';
 
 
 // ======================================================
@@ -32,17 +27,6 @@ import { parseCandlesCsv, type CandleInput, type StrategyTestRequest, type Strat
 
 const GOOD_TEXT = 'text-emerald-600 dark:text-emerald-400';
 const BAD_TEXT = 'text-rose-600 dark:text-rose-400';
-
-const STATUS_STYLE: Record<string, string> = {
-  [STRATEGY_STATUS.Draft]:
-    'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
-  [STRATEGY_STATUS.PendingApproval]:
-    'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
-  [STRATEGY_STATUS.Approved]:
-    'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30',
-  [STRATEGY_STATUS.Rejected]:
-    'bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30',
-};
 
 export const statusLabel = (s: string) => (s === STRATEGY_STATUS.PendingApproval ? 'Pending approval' : s);
 
@@ -85,13 +69,9 @@ function useIsDark(): boolean {
 
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
-        STATUS_STYLE[status] ?? STATUS_STYLE[STRATEGY_STATUS.Draft]
-      }`}
-    >
+    <Badge id={`badgeStrategyStatus-${status.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} tone={status === STRATEGY_STATUS.Approved ? 'success' : status === STRATEGY_STATUS.Rejected ? 'danger' : status === STRATEGY_STATUS.PendingApproval ? 'warning' : 'neutral'}>
       {statusLabel(status)}
-    </span>
+    </Badge>
   );
 }
 
@@ -253,7 +233,7 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
 
       <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm dark:bg-slate-800 sm:w-72">
         {(['csv', 'saved'] as const).map((s) => (
-          <button
+          <Button id={`btnStrategyTestSource-${strategyId}-${s}`} variant={source === s ? 'primary' : 'ghost'}
             key={s}
             onClick={() => setSource(s)}
             className={`rounded-md py-1.5 font-medium transition ${
@@ -263,24 +243,24 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
             }`}
           >
             {s === 'csv' ? 'Paste candles' : 'Saved market data'}
-          </button>
+          </Button>
         ))}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className={label}>Symbol</label>
-          <input className={input} value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="e.g. NIFTY" />
+          <Input id={`txtStrategyTestSymbol-${strategyId}`} className={input} value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="e.g. NIFTY" />
         </div>
         {source === 'saved' && (
           <>
             <div>
               <label className={label}>From</label>
-              <input type="date" className={input} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+              <Input id={`dtStrategyTestFrom-${strategyId}`} type="date" className={input} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
             </div>
             <div>
               <label className={label}>To</label>
-              <input type="date" className={input} value={toDate} onChange={(e) => setToDate(e.target.value)} />
+              <Input id={`dtStrategyTestTo-${strategyId}`} type="date" className={input} value={toDate} onChange={(e) => setToDate(e.target.value)} />
             </div>
           </>
         )}
@@ -289,7 +269,8 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
       {source === 'csv' && (
         <div>
           <label className={label}>Candles (timestamp,open,high,low,close,volume)</label>
-          <textarea
+          <Textarea
+            id={`txtStrategyTestCandles-${strategyId}`}
             className={`${input} font-mono text-xs`}
             rows={6}
             value={csv}
@@ -302,30 +283,31 @@ export function StrategyTestPanel({ strategyId, defaultSymbol, runTest, onTested
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <label className={label}>Initial capital</label>
-          <input className={input} type="number" value={capital} onChange={(e) => setCapital(e.target.value)} />
+          <Input id={`numStrategyTestCapital-${strategyId}`} className={input} type="number" value={capital} onChange={(e) => setCapital(e.target.value)} />
         </div>
         <div>
           <label className={label}>Quantity</label>
-          <input className={input} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+          <Input id={`numStrategyTestQuantity-${strategyId}`} className={input} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </div>
         <div>
           <label className={label}>Commission / order</label>
-          <input className={input} type="number" value={commission} onChange={(e) => setCommission(e.target.value)} />
+          <Input id={`numStrategyTestCommission-${strategyId}`} className={input} type="number" value={commission} onChange={(e) => setCommission(e.target.value)} />
         </div>
         <div>
           <label className={label}>Slippage (bps)</label>
-          <input className={input} type="number" value={slippage} onChange={(e) => setSlippage(e.target.value)} />
+          <Input id={`numStrategyTestSlippage-${strategyId}`} className={input} type="number" value={slippage} onChange={(e) => setSlippage(e.target.value)} />
         </div>
       </div>
 
-      <button
+      <Button
+        id={`btnRunStrategyTest-${strategyId}`}
         onClick={() => void run()}
         disabled={running}
         className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
       >
         {running ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
         {running ? 'Running test…' : 'Run test'}
-      </button>
+      </Button>
 
       {result && <TestResultView r={result} candles={usedCandles} />}
     </div>

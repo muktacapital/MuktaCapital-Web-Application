@@ -39,6 +39,7 @@ import {
 } from '../api/TraderBrokers';
 import { useAuth } from '../../../store/useAuth';
 import { maskClientId } from '../api/TraderDashboard';
+import { Button, SearchInput, Select } from '../../../design-system';
 
 // ======================================================
 // HELPERS
@@ -262,12 +263,12 @@ export default function TraderBrokers() {
             Connect your broker accounts, update credentials and choose which ones are active.
           </p>
         </div>
-        <button
+        <Button id="btnAddBroker"
           onClick={() => setModal('add')}
           className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
         >
           <Plus size={16} /> Add broker
-        </button>
+        </Button>
       </div>
 
       {/* Stats */}
@@ -282,28 +283,23 @@ export default function TraderBrokers() {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by broker, label or client ID"
-            className={`${INPUT_CLASS} pl-9 pr-3`}
-          />
+          <SearchInput id="txtBrokerSearch" value={search} onChange={setSearch} placeholder="Search by broker, label or client ID" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={SELECT_CLASS}>
+        <Select id="ddlBrokerStatusFilter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={SELECT_CLASS}>
           <option value="">All statuses</option>
           {statusOptions.map((s) => (
             <option key={s} value={s}>
               {statusStyle(s).label}
             </option>
           ))}
-        </select>
-        <button
+        </Select>
+        <Button id="btnRefreshBrokerAccounts" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       {/* Accounts table */}

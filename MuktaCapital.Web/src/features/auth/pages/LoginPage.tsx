@@ -68,6 +68,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <FormField
           label="Email"
+          id="txtLoginEmail"
           icon={Mail}
           type="email"
           autoComplete="email"
@@ -77,6 +78,7 @@ export default function LoginPage() {
 
         <FormField
           label="Password"
+          id="txtLoginPassword"
           icon={Lock}
           type="password"
           autoComplete="current-password"
@@ -84,7 +86,7 @@ export default function LoginPage() {
           {...register('password')}
         />
 
-        <SubmitButton loading={isSubmitting} loadingText="Logging in...">
+        <SubmitButton id="btnLoginSubmit" loading={isSubmitting} loadingText="Logging in...">
           Login
         </SubmitButton>
       </form>
