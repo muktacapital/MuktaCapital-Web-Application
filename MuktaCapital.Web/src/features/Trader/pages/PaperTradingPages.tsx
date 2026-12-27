@@ -174,7 +174,7 @@ export function PaperPortfolioPage() {
         setLiveAccounts(await listBrokerAccounts());
       }
     }
-    catch { toast.error('Portfolio load nahi hua.'); }
+    catch { toast.error('Portfolio not loaded.'); }
     finally { setLoading(false); }
   }, [isPaperMode]);
   useEffect(() => {

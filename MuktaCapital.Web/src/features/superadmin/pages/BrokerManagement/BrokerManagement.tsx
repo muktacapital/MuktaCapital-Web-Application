@@ -1,7 +1,4 @@
-// src/pages/superadmin/SuperAdminBrokers.tsx
-// Route: /superadmin/brokermanagement  (ya jo bhi tumhara broker route ho)
-// Super Admin brokers ka catalog manage karta hai: banao, badlo, status, logo, delete, business access.
-// Styling: Tailwind + dark: classes (<html class="dark">).
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Building2, ChevronLeft, ChevronRight, Image as ImageIcon, Landmark,
@@ -13,6 +10,7 @@ import { BROKER_LIMITS, BROKER_STATUS, BROKER_STATUS_OPTIONS, PAPER_BROKER_CODE,
   type BrokerBusinessAccess,type BrokerCredentialField,type BrokerDetail,
   type BrokerListItem,type BrokerStatus,type SaveBrokerRequest
 } from '../../api/SuperAdminBrokers';
+import { Button, Input, SearchInput, Select, Textarea } from '../../../../design-system';
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai,
 // isliye catch mein sirf loading band karte hain. Yahan se sirf success aur form-validation ke toast aate hain.
@@ -98,16 +96,18 @@ function BrokerLogo({ url, name, size = 'size-9' }: { url: string | null; name: 
   );
 }
 
-function Switch({ checked, onChange, label, disabled,}: {
+function Switch({ checked, onChange, label, disabled, id}: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
   disabled?: boolean;
+  id?: string | null;
 }) {
   return (
-    <label className={`flex items-center justify-between gap-3 ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
+    <label className={`flex items-center justify-between gap-3 ${disabled ? 'opacity-60' : 'cursor-pointer'}`} id="lblBrokerManagement106">
       <span className="text-sm text-slate-700 dark:text-slate-300">{label}</span>
       <button
+        id={id ?? undefined}
         type="button"
         role="switch"
         aria-checked={checked}
@@ -116,8 +116,7 @@ function Switch({ checked, onChange, label, disabled,}: {
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed ${
           checked ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
-        }`}
-      >
+        }`}>
         <span
           className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${
             checked ? 'translate-x-6' : 'translate-x-1'
@@ -248,29 +247,24 @@ export default function SuperAdminBrokers() {
             Add brokers, choose what credentials they need, and control who can use them.
           </p>
         </div>
-        <button onClick={openCreate} className={PRIMARY_BTN_CLASS}>
+        <Button id="btnCreateSuperAdminBroker" onClick={openCreate}>
           <Plus size={16} /> Add broker
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-          <input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name or code"
-            className={`${INPUT_CLASS} pl-9 pr-3`}
-          />
+          <SearchInput id="txtSuperAdminBrokerSearch" value={searchInput} onChange={setSearchInput} placeholder="Search by name or code" />
         </div>
-        <select
+        <Select id="ddlSuperAdminBrokerStatus"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
         >
           <option value="">All statuses</option>
           {BROKER_STATUS_OPTIONS.map((s) => (
@@ -278,32 +272,32 @@ export default function SuperAdminBrokers() {
               {statusInfo(s).label}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select id="ddlSuperAdminBrokerActiveFilter"
           value={activeFilter}
           onChange={(e) => {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
             setPage(1);
           }}
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} !w-auto min-w-[170px] flex-1 sm:flex-none`}
         >
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>
           <option value="false">Inactive only</option>
-        </select>
-        <button
+        </Select>
+        <Button id="btnRefreshSuperAdminBrokers" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       {/* Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800" id="tblBrokerManagement299">
             <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Broker</th>
@@ -374,7 +368,7 @@ export default function SuperAdminBrokers() {
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-0.5">
                         {busy && <Loader2 size={16} className="mr-1 animate-spin text-slate-400 dark:text-slate-500" />}
-                        <button className={ICON_BTN_CLASS} title="Edit" disabled={busy} onClick={() => void openEdit(b.id)}>
+                        <button className={ICON_BTN_CLASS} title="Edit" disabled={busy} onClick={() => void openEdit(b.id)} id="btnBrokerManagement370">
                           <Pencil size={16} />
                         </button>
                         <button
@@ -382,7 +376,7 @@ export default function SuperAdminBrokers() {
                           title={b.isAvailableToAll ? 'Business access (used when not available to all)' : 'Business access'}
                           disabled={busy}
                           onClick={() => setAccessFor(b)}
-                        >
+                         id="btnBrokerManagement373">
                           <Building2 size={16} />
                         </button>
                         <button
@@ -392,7 +386,7 @@ export default function SuperAdminBrokers() {
                           }
                           disabled={busy || (protectedBroker && b.isActive)}
                           onClick={() => void toggleActive(b)}
-                        >
+                         id="btnBrokerManagement381">
                           <Power size={16} className={b.isActive ? 'text-emerald-600 dark:text-emerald-400' : ''} />
                         </button>
                         <button
@@ -406,7 +400,7 @@ export default function SuperAdminBrokers() {
                           }
                           disabled={busy || protectedBroker || b.accountCount > 0}
                           onClick={() => void handleDelete(b)}
-                        >
+                         id="btnBrokerManagement391">
                           <Trash2 size={16} className="text-rose-600 dark:text-rose-400" />
                         </button>
                       </div>
@@ -424,7 +418,7 @@ export default function SuperAdminBrokers() {
             {total} {total === 1 ? 'broker' : 'brokers'}
           </span>
           <div className="flex items-center gap-2">
-            <button disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} className={PAGER_BTN_CLASS}>
+            <button disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} className={PAGER_BTN_CLASS} id="btnBrokerManagement420">
               <ChevronLeft size={16} />
             </button>
             <span>
@@ -434,7 +428,7 @@ export default function SuperAdminBrokers() {
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
               className={PAGER_BTN_CLASS}
-            >
+             id="btnBrokerManagement426">
               <ChevronRight size={16} />
             </button>
           </div>
@@ -663,7 +657,7 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             {isEdit ? `Edit broker: ${current.name}` : 'Add broker'}
           </h2>
-          <button onClick={onClose} className={CLOSE_BTN_CLASS}>
+          <button onClick={onClose} className={CLOSE_BTN_CLASS} id="btnBrokerManagement659">
             <X size={18} />
           </button>
         </div>
@@ -678,8 +672,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
           {/* Basics */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={LABEL_CLASS}>Code</label>
-              <input
+              <label className={LABEL_CLASS} id="lblBrokerManagement674">Code</label>
+              <Input id="txtBrokerInternalCode"
                 className={`${INPUT_CLASS} font-mono uppercase`}
                 value={form.code}
                 maxLength={30}
@@ -692,8 +686,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
               </p>
             </div>
             <div>
-              <label className={LABEL_CLASS}>Name</label>
-              <input
+              <label className={LABEL_CLASS} id="lblBrokerManagement688">Name</label>
+              <Input id="txtBrokerDisplayName"
                 className={INPUT_CLASS}
                 value={form.name}
                 maxLength={BROKER_LIMITS.nameMax}
@@ -702,8 +696,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={LABEL_CLASS}>Description</label>
-              <textarea
+              <label className={LABEL_CLASS} id="lblBrokerManagement698">Description</label>
+              <Textarea id="txtBrokerDescription"
                 className={INPUT_CLASS}
                 rows={2}
                 maxLength={BROKER_LIMITS.descriptionMax}
@@ -713,8 +707,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>Website</label>
-              <input
+              <label className={LABEL_CLASS} id="lblBrokerManagement709">Website</label>
+              <Input id="txtBrokerWebsite"
                 className={INPUT_CLASS}
                 value={form.websiteUrl}
                 maxLength={BROKER_LIMITS.websiteMax}
@@ -723,8 +717,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
               />
             </div>
             <div>
-              <label className={LABEL_CLASS}>Display order</label>
-              <input
+              <label className={LABEL_CLASS} id="lblBrokerManagement719">Display order</label>
+              <Input id="numBrokerDisplayOrder"
                 className={INPUT_CLASS}
                 type="number"
                 min={0}
@@ -739,8 +733,8 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
           {/* Status */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className={LABEL_CLASS}>Status</label>
-              <select
+              <label className={LABEL_CLASS} id="lblBrokerManagement735">Status</label>
+              <Select id="ddlBrokerAdminStatus"
                 className={`${INPUT_CLASS}`}
                 value={form.status}
                 disabled={protectedBroker}
@@ -751,12 +745,12 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
                     {statusInfo(s).label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {showStatusMessage && (
               <div>
-                <label className={LABEL_CLASS}>Status message</label>
-                <input
+                <label className={LABEL_CLASS} id="lblBrokerManagement751">Status message</label>
+                <Input id="txtBrokerStatusMessage"
                   className={INPUT_CLASS}
                   value={form.statusMessage}
                   maxLength={BROKER_LIMITS.statusMessageMax}
@@ -769,28 +763,28 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
 
           {/* Switches */}
           <div className="grid gap-x-8 gap-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800 sm:grid-cols-2">
-            <Switch label="Active" checked={form.isActive} disabled={protectedBroker} onChange={(v) => set('isActive', v)} />
+            <Switch label="Active" checked={form.isActive} disabled={protectedBroker} onChange={(v) => set('isActive', v)} id="swtBrokerManagement765" />
             <Switch
               label="Available to all businesses"
               checked={form.isAvailableToAll}
               disabled={protectedBroker}
               onChange={(v) => set('isAvailableToAll', v)}
-            />
+            id="swtBrokerManagement766" />
             <Switch
               label="Supports live trading"
               checked={form.supportsLiveTrading}
               onChange={(v) => set('supportsLiveTrading', v)}
-            />
+            id="swtBrokerManagement772" />
             <Switch
               label="Supports market data"
               checked={form.supportsMarketData}
               onChange={(v) => set('supportsMarketData', v)}
-            />
+            id="swtBrokerManagement777" />
             <Switch
               label="Supports historical data"
               checked={form.supportsHistoricalData}
               onChange={(v) => set('supportsHistoricalData', v)}
-            />
+            id="swtBrokerManagement782" />
           </div>
 
           {/* Credential fields */}
@@ -812,7 +806,7 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
                       disabled={exists}
                       onClick={() => addField({ ...p.field, uid: newUid(), helpText: null, maxLength: null })}
                       className="rounded-md border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                    >
+                     id="btnBrokerManagement802">
                       + {p.label}
                     </button>
                   );
@@ -838,20 +832,20 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
                         onChange={(e) => updateField(f.uid, { key: e.target.value })}
                         placeholder="key (e.g. apiKey)"
                         aria-label="Field key"
-                      />
+                      id="txtBrokerManagement828" />
                       <input
                         className={INPUT_CLASS}
                         value={f.label}
                         onChange={(e) => updateField(f.uid, { label: e.target.value })}
                         placeholder="Label shown to user"
                         aria-label="Field label"
-                      />
+                      id="txtBrokerManagement835" />
                       <button
                         type="button"
                         onClick={() => removeField(f.uid)}
                         title="Remove field"
                         className={`${ICON_BTN_CLASS} self-center justify-self-end`}
-                      >
+                       id="btnBrokerManagement842">
                         <Trash2 size={16} className="text-rose-600 dark:text-rose-400" />
                       </button>
                     </div>
@@ -862,7 +856,7 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
                         onChange={(e) => updateField(f.uid, { helpText: e.target.value })}
                         placeholder="Help text (optional)"
                         aria-label="Help text"
-                      />
+                      id="txtBrokerManagement852" />
                       <input
                         className={INPUT_CLASS}
                         type="number"
@@ -873,25 +867,25 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
                         }
                         placeholder="Max length"
                         aria-label="Max length"
-                      />
+                      id="txtBrokerManagement859" />
                     </div>
                     <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-700 dark:text-slate-300">
-                      <label className="inline-flex items-center gap-2">
+                      <label className="inline-flex items-center gap-2" id="lblBrokerManagement872">
                         <input
                           type="checkbox"
                           className={checkClass}
                           checked={f.required}
                           onChange={(e) => updateField(f.uid, { required: e.target.checked })}
-                        />
+                        id="txtBrokerManagement873" />
                         Required
                       </label>
-                      <label className="inline-flex items-center gap-2">
+                      <label className="inline-flex items-center gap-2" id="lblBrokerManagement881">
                         <input
                           type="checkbox"
                           className={checkClass}
                           checked={f.isSecret}
                           onChange={(e) => updateField(f.uid, { isSecret: e.target.checked })}
-                        />
+                        id="txtBrokerManagement882" />
                         Secret (hidden, never shown again)
                       </label>
                     </div>
@@ -904,7 +898,7 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
               type="button"
               onClick={() => addField(emptyField())}
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
-            >
+             id="btnBrokerManagement896">
               <Plus size={14} /> Add custom field
             </button>
           </div>
@@ -926,13 +920,13 @@ function BrokerFormModal({initial, onClose, onChanged,}: {
         </div>
 
         <div className={MODAL_FOOTER_CLASS}>
-          <button onClick={onClose} disabled={saving} className={OUTLINE_BTN_CLASS}>
+          <Button id="btnCancelBrokerEdit" variant="outline" onClick={onClose} disabled={saving}>
             {isEdit ? 'Close' : 'Cancel'}
-          </button>
-          <button onClick={() => void save()} disabled={saving} className={PRIMARY_BTN_CLASS}>
+          </Button>
+          <Button id="btnSaveBroker" onClick={() => void save()} disabled={saving}>
             {saving && <Loader2 size={14} className="animate-spin" />}
             {isEdit ? 'Save changes' : 'Create broker'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1008,15 +1002,15 @@ function LogoSection({ broker, onUpdated }: { broker: BrokerDetail; onUpdated: (
           accept={BROKER_LIMITS.logoTypes.join(',')}
           className="hidden"
           onChange={(e) => void onPick(e.target.files?.[0])}
-        />
-        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={OUTLINE_BTN_CLASS}>
+        id="txtBrokerManagement998" />
+        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className={OUTLINE_BTN_CLASS} id="btnBrokerManagement1005">
           <span className="inline-flex items-center gap-1.5">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             {hasLogo ? 'Replace' : 'Upload'}
           </span>
         </button>
         {hasLogo && (
-          <button type="button" disabled={busy} onClick={() => void remove()} className={OUTLINE_BTN_CLASS}>
+          <button type="button" disabled={busy} onClick={() => void remove()} className={OUTLINE_BTN_CLASS} id="btnBrokerManagement1012">
             Remove
           </button>
         )}
@@ -1073,7 +1067,7 @@ function AccessModal({ broker, onClose }: { broker: BrokerListItem; onClose: () 
       <div className={`${MODAL_CLASS} max-w-lg`}>
         <div className={MODAL_HEADER_CLASS}>
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Business access: {broker.name}</h2>
-          <button onClick={onClose} className={CLOSE_BTN_CLASS}>
+          <button onClick={onClose} className={CLOSE_BTN_CLASS} id="btnBrokerManagement1069">
             <X size={18} />
           </button>
         </div>
@@ -1119,7 +1113,7 @@ function AccessModal({ broker, onClose }: { broker: BrokerListItem; onClose: () 
                       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:opacity-60 ${
                         r.isEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
-                    >
+                     id="btnBrokerManagement1105">
                       <span
                         className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${
                           r.isEnabled ? 'translate-x-6' : 'translate-x-1'
@@ -1134,15 +1128,15 @@ function AccessModal({ broker, onClose }: { broker: BrokerListItem; onClose: () 
 
           {/* Naye business ko access dene ke liye uski ID */}
           <div>
-            <label className={LABEL_CLASS}>Give access to another business</label>
+            <label className={LABEL_CLASS} id="lblBrokerManagement1130">Give access to another business</label>
             <div className="flex gap-2">
               <input
                 className={`${INPUT_CLASS} font-mono text-xs`}
                 value={newBusinessId}
                 onChange={(e) => setNewBusinessId(e.target.value)}
                 placeholder="Business ID"
-              />
-              <button type="button" disabled={busyId !== null} onClick={() => void grantNew()} className={PRIMARY_BTN_CLASS}>
+              id="txtBrokerManagement1132" />
+              <button type="button" disabled={busyId !== null} onClick={() => void grantNew()} className={PRIMARY_BTN_CLASS} id="btnBrokerManagement1138">
                 Grant
               </button>
             </div>
@@ -1150,7 +1144,7 @@ function AccessModal({ broker, onClose }: { broker: BrokerListItem; onClose: () 
         </div>
 
         <div className={MODAL_FOOTER_CLASS}>
-          <button onClick={onClose} className={OUTLINE_BTN_CLASS}>
+          <button onClick={onClose} className={OUTLINE_BTN_CLASS} id="btnBrokerManagement1146">
             Close
           </button>
         </div>

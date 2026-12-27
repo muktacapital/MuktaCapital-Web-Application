@@ -27,7 +27,8 @@ import { Button, Input, SearchInput, Select, Textarea } from '../../../design-sy
 
 const PAGE_SIZE = 10;
 const TIME_FRAMES = ['1m', '5m', '15m', '30m', '1h', '4h', '1d'];
-
+const SELECT_CLASS =
+  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
 const STATUS_STYLE: Record<string, string> = {
   [STRATEGY_STATUS.Draft]:
     'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-600',
@@ -103,8 +104,6 @@ const buildParameters = (
 // SHARED DARK-MODE-AWARE CLASS STRINGS
 // ======================================================
 
-const selectCls =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30';
 
 // ======================================================
 // PAGE
@@ -242,7 +241,7 @@ export default function AdminStrategies() {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className={selectCls}
+          className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
         >
           <option value="">All statuses</option>
           {STATUS_FILTER_OPTIONS.map((s) => (
@@ -257,7 +256,7 @@ export default function AdminStrategies() {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
             setPage(1);
           }}
-          className={selectCls}
+         className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
         >
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>

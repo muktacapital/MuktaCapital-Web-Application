@@ -153,7 +153,7 @@ export default function UserManagement() {
             setRole(e.target.value);
             setPage(1);
           }}
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
         >
           <option value="">All roles</option>
           {MANAGED_ROLES.map((r) => (
@@ -168,7 +168,7 @@ export default function UserManagement() {
             setActiveFilter(e.target.value as '' | 'true' | 'false');
             setPage(1);
           }}
-          className={SELECT_CLASS}
+          className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
         >
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>

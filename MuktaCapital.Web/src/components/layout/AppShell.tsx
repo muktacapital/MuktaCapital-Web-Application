@@ -8,6 +8,7 @@ import { useTradingMode } from '../../store/TradingModeContext';
 import type { MenuSection } from './menuConfig';
 import SupportSessionBanner from './SupportSessionBanner';
 import ThemeToggle from './ThemeToggle';
+import { Button } from '../ui/primitives';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -222,10 +223,10 @@ function PaperTradingHeaderToggle({ enabled, loading, busy, onToggle }: {
     <div className="flex items-center gap-2" title="Virtual orders only; no live broker orders are sent">
       <span className="hidden text-xs font-semibold text-slate-500 sm:inline dark:text-slate-400">Paper</span>
       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{enabled ? 'ON' : 'OFF'}</span>
-      <button type="button" role="switch" aria-label="Paper trading" aria-checked={enabled} disabled={loading || busy} onClick={onToggle}
+      <Button id="btnHeaderPaperTradingToggle" type="button" role="switch" aria-label="Paper trading" aria-checked={enabled} disabled={loading || busy} onClick={onToggle}
         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:focus-visible:ring-offset-slate-900 ${enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}>
         <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
-      </button>
+      </Button>
       {enabled ? <Power className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <PowerOff className="size-4 text-slate-400" aria-hidden="true" />}
     </div>
   );
@@ -308,14 +309,14 @@ export default function AppShell({ panelName, sections }: AppShellProps) {
           {supportSession && <SupportSessionBanner />}
 
           <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-            <button
+            <Button id="btnOpenMobileNavigation" variant="ghost"
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Menu className="size-5" />
-            </button>
+            </Button>
 
             <p className="hidden text-sm font-medium text-slate-500 lg:block dark:text-slate-400">
               {panelName}

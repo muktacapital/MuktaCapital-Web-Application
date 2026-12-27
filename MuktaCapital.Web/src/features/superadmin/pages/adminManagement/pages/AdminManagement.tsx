@@ -8,6 +8,7 @@ import {
   type CreateAdminRequest,
   type UpdateAdminRequest,
 } from "../api/adminManagement";
+import { Button, Input, Pagination, Select } from '../../../../../design-system';
 
 type ModalMode = "create" | "edit" | null;
 
@@ -236,13 +237,13 @@ const AdminManagement: React.FC = () => {
             </p>
           </div>
 
-          <button
+          <Button id="btnCreateAdminAccount"
             onClick={openCreateModal}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 active:scale-95 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400"
           >
             <Plus size={19} />
             Create Admin
-          </button>
+          </Button>
         </div>
 
         {/* Alerts */}
@@ -285,7 +286,7 @@ const AdminManagement: React.FC = () => {
                   size={18} 
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none dark:text-slate-500" 
                 />
-                <input
+                <Input id="txtAdminManagementSearch"
                   type="text"
                   placeholder="Search by name or email..."
                   // UI ke liye 'search' state use karein (turant update)
@@ -315,7 +316,7 @@ const AdminManagement: React.FC = () => {
                 )}
               </div>
 
-              <select
+              <Select id="ddlAdminManagementPageSize"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
@@ -327,10 +328,10 @@ const AdminManagement: React.FC = () => {
                 <option value={10}>10 per page</option>
                 <option value={20}>20 per page</option>
                 <option value={50}>50 per page</option>
-              </select>
+              </Select>
             </div>
 
-            <table className="w-full min-w-[750px] text-left">
+            <table className="w-full min-w-[750px] text-left" id="tblAdminManagement334">
               <thead className="bg-slate-50 dark:bg-slate-800/70">
                 <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <th className="px-6 py-4">Full Name</th>
@@ -397,7 +398,7 @@ const AdminManagement: React.FC = () => {
                             disabled={loading}
                             title="Edit Admin"
                             className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-indigo-400/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
-                          >
+                           id="btnAdminManagement396">
                             <Pencil size={14} />
                             Edit
                           </button>
@@ -410,7 +411,7 @@ const AdminManagement: React.FC = () => {
                                 ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20"
                                 : "border-green-200 bg-green-50 text-green-600 hover:bg-green-100 dark:border-green-400/30 dark:bg-green-500/10 dark:text-green-300 dark:hover:bg-green-500/20"
                             }`}
-                          >
+                           id="btnAdminManagement406">
                             {admin.isActive ? <XCircle size={14} /> : <CheckCircle size={14} />}
                             {admin.isActive ? "Deactivate" : "Activate"}
                           </button>
@@ -422,33 +423,10 @@ const AdminManagement: React.FC = () => {
               </tbody>
             </table>
 
-            {/* Pagination */}
-            <div className="flex flex-col gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Showing {startRecord} to {endRecord} of {totalCount} admins
-              </p>
-
-              <div className="flex items-center gap-2">
-                <button
-                  disabled={page <= 1 || loading}
-                  onClick={() => setPage((prev) => prev - 1)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  Previous
-                </button>
-
-                <span className="rounded-lg bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
-                  {page} / {totalPages || 1}
-                </span>
-
-                <button
-                  disabled={page >= totalPages || loading}
-                  onClick={() => setPage((prev) => prev + 1)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  Next
-                </button>
-              </div>
+            {/* Pagination stays after the results table, in the card footer. */}
+            <div id="divAdminManagementPagination" className="flex flex-col gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-sm text-slate-500 dark:text-slate-400">Showing {startRecord} to {endRecord} of {totalCount} admins</p>
+              <Pagination page={page} pages={totalPages || 1} onPageChange={(nextPage) => { if (!loading) setPage(nextPage); }} />
             </div>
           </div>
         </div>
@@ -476,7 +454,7 @@ const AdminManagement: React.FC = () => {
                 <button
                   onClick={resetForm}
                   className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                >
+                 id="btnAdminManagement477">
                   <X size={21} />
                 </button>
               </div>
@@ -493,7 +471,7 @@ const AdminManagement: React.FC = () => {
                 )}
 
                 <div>
-                  <label className={modalLabelCls}>
+                  <label className={modalLabelCls} id="lblAdminManagement497">
                     Full Name
                   </label>
                   <div className="relative">
@@ -508,12 +486,12 @@ const AdminManagement: React.FC = () => {
                       minLength={2}
                       maxLength={200}
                       required
-                    />
+                    id="txtAdminManagement502" />
                   </div>
                 </div>
 
                 <div>
-                  <label className={modalLabelCls}>
+                  <label className={modalLabelCls} id="lblAdminManagement517">
                     Email Address
                   </label>
                   <div className="relative">
@@ -527,13 +505,13 @@ const AdminManagement: React.FC = () => {
                       onChange={handleChange}
                       maxLength={256}
                       required
-                    />
+                    id="txtAdminManagement522" />
                   </div>
                 </div>
 
                 {modal === "create" && (
                   <div>
-                    <label className={modalLabelCls}>
+                    <label className={modalLabelCls} id="lblAdminManagement537">
                       Password
                     </label>
                     <div className="relative">
@@ -549,7 +527,7 @@ const AdminManagement: React.FC = () => {
                         maxLength={128}
                         autoComplete="new-password"
                         required
-                      />
+                      id="txtAdminManagement542" />
                     </div>
                     <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
                       Password must be 8-128 characters.
@@ -563,7 +541,7 @@ const AdminManagement: React.FC = () => {
                     onClick={resetForm}
                     disabled={loading}
                     className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-                  >
+                   id="btnAdminManagement562">
                     Cancel
                   </button>
 
@@ -571,7 +549,7 @@ const AdminManagement: React.FC = () => {
                     type="submit"
                     disabled={loading}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400"
-                  >
+                   id="btnAdminManagement571">
                     {loading ? (
                       <>
                         <Loader2 size={17} className="animate-spin" />

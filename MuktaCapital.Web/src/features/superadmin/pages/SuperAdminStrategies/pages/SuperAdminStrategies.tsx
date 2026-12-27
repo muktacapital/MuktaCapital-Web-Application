@@ -17,6 +17,7 @@ import { STATUS_FILTER_OPTIONS, STRATEGY_STATUS, type StrategyDetail, type Strat
 import { getStrategyAsSuperAdmin, listAllStrategies, setStrategyActiveAsSuperAdmin, testStrategyAsSuperAdmin } from '../api/SuperAdminStrategies';
 import { StatusBadge, statusLabel, StrategyInfo, StrategyTestPanel } from '../../../../strategies/StrategyParts';
 import { formatDateTime } from '../../../../../lib/format';
+import { Button } from '../../../../../design-system';
 
 const PAGE_SIZE = 10;
 
@@ -110,7 +111,7 @@ export default function SuperAdminStrategies() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or type"
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-          />
+          id="txtSuperAdminStrategies109" />
         </div>
         <select
           value={status}
@@ -119,7 +120,7 @@ export default function SuperAdminStrategies() {
             setPage(1);
           }}
           className={selectClass}
-        >
+         id="ddlSuperAdminStrategies116">
           <option value="">All statuses</option>
           {STATUS_FILTER_OPTIONS.map((s) => (
             <option key={s} value={s}>
@@ -134,23 +135,23 @@ export default function SuperAdminStrategies() {
             setPage(1);
           }}
           className={selectClass}
-        >
+         id="ddlSuperAdminStrategies131">
           <option value="">Active and inactive</option>
           <option value="true">Active only</option>
           <option value="false">Inactive only</option>
         </select>
-        <button
+        <Button id="btnRefreshSuperAdminStrategies" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700" id="tblSuperAdminStrategies154">
             <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
@@ -214,7 +215,7 @@ export default function SuperAdminStrategies() {
                           disabled={busy}
                           onClick={() => setViewId(s.id)}
                           className={iconBtn}
-                        >
+                         id="btnSuperAdminStrategies213">
                           <Eye size={16} />
                         </button>
                         <button
@@ -228,7 +229,7 @@ export default function SuperAdminStrategies() {
                           disabled={busy || !canToggle}
                           onClick={() => void toggleActive(s)}
                           className={iconBtn}
-                        >
+                         id="btnSuperAdminStrategies221">
                           <Power size={16} className={s.isActive ? 'text-emerald-600 dark:text-emerald-400' : ''} />
                         </button>
                       </div>
@@ -249,7 +250,7 @@ export default function SuperAdminStrategies() {
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => p - 1)}
               className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
-            >
+             id="btnSuperAdminStrategies249">
               <ChevronLeft size={16} />
             </button>
             <span>
@@ -259,7 +260,7 @@ export default function SuperAdminStrategies() {
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
-            >
+             id="btnSuperAdminStrategies259">
               <ChevronRight size={16} />
             </button>
           </div>
@@ -300,7 +301,7 @@ function DetailModal({ id, onClose }: { id: string; onClose: () => void }) {
           <button
             onClick={onClose}
             className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-          >
+           id="btnSuperAdminStrategies301">
             <X size={18} />
           </button>
         </div>

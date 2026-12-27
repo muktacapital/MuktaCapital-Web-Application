@@ -17,6 +17,7 @@ import type { StrategyDetail, StrategyListItem } from '../../../../admin/api/Adm
 import { approveStrategy, listPendingStrategies, MAX_COMMENT, MIN_REJECT_COMMENT, rejectStrategy } from '../api/StrategyApprovals';
 import { StrategyInfo, StrategyTestPanel } from '../../../../strategies/StrategyParts';
 import { getStrategyAsSuperAdmin, testStrategyAsSuperAdmin } from '../api/SuperAdminStrategies';
+import { Button, Input } from '../../../../../design-system';
 const PAGE_SIZE = 10;
 
 // NOTE: API errors ka toast axios interceptor already dikhata hai.
@@ -71,25 +72,25 @@ export default function StrategyApprovals() {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-          <input
+          <Input id="txtPendingStrategySearch"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or type"
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
           />
         </div>
-        <button
+        <Button id="btnRefreshPendingStrategies" variant="outline"
           onClick={() => void load()}
           title="Refresh"
           className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700">
+          <table className="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-700" id="tblStrategyApprovals93">
             <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-3">Name</th>
@@ -128,7 +129,7 @@ export default function StrategyApprovals() {
                     <button
                       onClick={() => setReviewId(s.id)}
                       className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-                    >
+                     id="btnStrategyApprovals129">
                       Review
                     </button>
                   </td>
@@ -145,7 +146,7 @@ export default function StrategyApprovals() {
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => p - 1)}
               className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
-            >
+             id="btnStrategyApprovals145">
               <ChevronLeft size={16} />
             </button>
             <span>
@@ -155,7 +156,7 @@ export default function StrategyApprovals() {
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-slate-300 p-1.5 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:hover:bg-slate-800"
-            >
+             id="btnStrategyApprovals155">
               <ChevronRight size={16} />
             </button>
           </div>
@@ -246,7 +247,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
           <button
             onClick={onClose}
             className="rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-          >
+           id="btnStrategyApprovals247">
             <X size={18} />
           </button>
         </div>
@@ -269,7 +270,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
               />
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200" id="lblStrategyApprovals273">
                   Comment{' '}
                   <span className="font-normal text-slate-500 dark:text-slate-400">(required to reject)</span>
                 </label>
@@ -280,7 +281,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tell the admin what to fix, or add a note for the approval."
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-500/30"
-                />
+                id="txtStrategyApprovals277" />
               </div>
             </div>
 
@@ -289,14 +290,14 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
                 onClick={onClose}
                 disabled={busy !== null}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
+               id="btnStrategyApprovals289">
                 Close
               </button>
               <button
                 onClick={() => void reject()}
                 disabled={busy !== null}
                 className="inline-flex items-center gap-2 rounded-lg border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-400/40 dark:text-rose-300 dark:hover:bg-rose-500/10"
-              >
+               id="btnStrategyApprovals296">
                 {busy === 'reject' ? <Loader2 size={14} className="animate-spin" /> : <XCircle size={14} />}
                 Reject
               </button>
@@ -304,7 +305,7 @@ function ReviewModal({ id, onClose, onDone }: { id: string; onClose: () => void;
                 onClick={() => void approve()}
                 disabled={busy !== null}
                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-400"
-              >
+               id="btnStrategyApprovals304">
                 {busy === 'approve' ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
                 Approve
               </button>

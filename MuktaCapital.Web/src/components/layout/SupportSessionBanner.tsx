@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROLES, getHomePath } from '../../lib/roles';
 import { useAuth } from '../../store/useAuth';
+import { Button } from '../ui/primitives';
 
 const formatRemaining = (ms: number): string => {
   const totalSeconds = Math.max(Math.floor(ms / 1000), 0);
@@ -78,24 +79,28 @@ export default function SupportSessionBanner() {
         <span className="tabular-nums">Time left {formatRemaining(remaining)}</span>
 
         {isUserLevel && (
-          <button
+          <Button
+            id="btnSupportBackToBusiness"
+            variant="outline"
             type="button"
             onClick={() => void backToBusiness()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-amber-950 px-3 py-1 hover:bg-amber-400 dark:border-amber-200 dark:hover:bg-amber-800"
+            className="h-8 border-amber-950 px-3 py-1 text-amber-950 hover:bg-amber-400 dark:border-amber-200 dark:text-amber-50 dark:hover:bg-amber-800"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to business
-          </button>
+          </Button>
         )}
 
-        <button
+        <Button
+          id="btnSupportExit"
+          variant="danger"
           type="button"
           onClick={() => void exitToSuperAdmin()}
-          className="inline-flex items-center gap-1.5 rounded-md bg-amber-950 px-3 py-1 text-amber-50 hover:bg-amber-900 dark:bg-amber-100 dark:text-amber-950 dark:hover:bg-amber-200"
+          className="h-8 bg-amber-950 px-3 py-1 text-amber-50 hover:bg-amber-900 dark:bg-amber-100 dark:text-amber-950 dark:hover:bg-amber-200"
         >
           <LogOut className="size-4" aria-hidden="true" />
           Exit
-        </button>
+        </Button>
       </span>
     </div>
   );

@@ -10,6 +10,7 @@ import {
 } from '../../api/superAdminAnnouncementsApi';
 import type { PagedResult } from '../../../announcements/api/announcementsApi';
 import { formatDateTime } from '../../../../lib/format';
+import { Button } from '../../../../design-system';
 
 const PAGE_SIZE = 15;
 
@@ -106,16 +107,16 @@ export default function SuperAdminAnnouncementsPage() {
         </div>
 
         <div className="flex gap-2">
-          <button
+          <Button id="btnReloadAnnouncementSync" variant="outline"
             type="button"
             onClick={() => setReloadKey((value) => value + 1)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             Reload
-          </button>
+          </Button>
 
-          <button
+          <Button id="btnRunAnnouncementSync"
             type="button"
             onClick={() => void handleSync()}
             disabled={syncing}
@@ -127,7 +128,7 @@ export default function SuperAdminAnnouncementsPage() {
               <RefreshCw className="size-4" aria-hidden="true" />
             )}
             {syncing ? 'Syncing...' : 'Sync now'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -165,7 +166,7 @@ export default function SuperAdminAnnouncementsPage() {
             setPage(1);
           }}
           className={CONTROL_CLASS}
-        >
+         id="ddlSuperAdminAnnouncementsPage161">
           <option value="">All exchanges</option>
           <option value="NSE">NSE</option>
           <option value="BSE">BSE</option>
@@ -179,7 +180,7 @@ export default function SuperAdminAnnouncementsPage() {
             setPage(1);
           }}
           className={CONTROL_CLASS}
-        >
+         id="ddlSuperAdminAnnouncementsPage175">
           <option value="">All statuses</option>
           <option value="Success">Success</option>
           <option value="Error">Error</option>
@@ -187,7 +188,7 @@ export default function SuperAdminAnnouncementsPage() {
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="min-w-full text-left text-sm">
+        <table className="min-w-full text-left text-sm" id="tblSuperAdminAnnouncementsPage191">
           <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <tr>
               <th className="px-4 py-3 font-semibold">Started (IST)</th>
@@ -257,7 +258,7 @@ export default function SuperAdminAnnouncementsPage() {
               onClick={() => setPage((value) => Math.max(value - 1, 1))}
               disabled={page <= 1}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
-            >
+             id="btnSuperAdminAnnouncementsPage256">
               <ChevronLeft className="size-4" aria-hidden="true" /> Prev
             </button>
             <button
@@ -265,7 +266,7 @@ export default function SuperAdminAnnouncementsPage() {
               onClick={() => setPage((value) => Math.min(value + 1, totalPages))}
               disabled={page >= totalPages}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
-            >
+             id="btnSuperAdminAnnouncementsPage264">
               Next <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </div>

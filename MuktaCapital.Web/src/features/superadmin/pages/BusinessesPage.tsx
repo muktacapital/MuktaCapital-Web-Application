@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { searchBusinesses, type BusinessListItem, type PagedResult } from '../api/superAdminApi';
+import { Button, Input } from '../../../design-system';
 
 const PAGE_SIZE = 10;
 
@@ -58,7 +59,7 @@ export default function BusinessesPage() {
           aria-hidden="true"
           className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
         />
-        <input
+        <Input id="txtSuperAdminBusinessSearch"
           type="search"
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
@@ -68,7 +69,7 @@ export default function BusinessesPage() {
       </div>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <table className="min-w-full text-left text-sm">
+        <table className="min-w-full text-left text-sm" id="tblBusinessesPage72">
           <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <tr>
               <th className="px-4 py-3 font-semibold">Business</th>
@@ -137,22 +138,22 @@ export default function BusinessesPage() {
             Page {data.page} of {totalPages} ({data.totalCount} total)
           </span>
           <div className="flex gap-2">
-            <button
+            <Button id="btnPreviousBusinessesPage" variant="outline"
               type="button"
               onClick={() => setPage((value) => Math.max(value - 1, 1))}
               disabled={page <= 1}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
             >
               <ChevronLeft className="size-4" aria-hidden="true" /> Prev
-            </button>
-            <button
+            </Button>
+            <Button id="btnNextBusinessesPage"
               type="button"
               onClick={() => setPage((value) => Math.min(value + 1, totalPages))}
               disabled={page >= totalPages}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700"
             >
               Next <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

@@ -285,14 +285,19 @@ export default function TraderBrokers() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <SearchInput id="txtBrokerSearch" value={search} onChange={setSearch} placeholder="Search by broker, label or client ID" />
         </div>
-        <Select id="ddlBrokerStatusFilter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={SELECT_CLASS}>
-          <option value="">All statuses</option>
-          {statusOptions.map((s) => (
-            <option key={s} value={s}>
-              {statusStyle(s).label}
-            </option>
-          ))}
-        </Select>
+        <Select
+  id="ddlBrokerStatusFilter"
+  value={statusFilter}
+  onChange={(e) => setStatusFilter(e.target.value)}
+  className={`${SELECT_CLASS} !w-auto min-w-[150px] flex-1 sm:flex-none`}
+>
+  <option value="">All statuses</option>
+  {statusOptions.map((s) => (
+    <option key={s} value={s}>
+      {statusStyle(s).label}
+    </option>
+  ))}
+</Select>
         <Button id="btnRefreshBrokerAccounts" variant="outline"
           onClick={() => void load()}
           title="Refresh"

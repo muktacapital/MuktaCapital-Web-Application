@@ -115,7 +115,7 @@ export default function BusinessDetailPage() {
           </h2>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <table className="min-w-full text-left text-sm">
+            <table className="min-w-full text-left text-sm" id="tblBusinessDetailPage118">
               <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Name</th>
@@ -155,7 +155,7 @@ export default function BusinessDetailPage() {
                         type="button"
                         onClick={() => setModal({ kind: 'user', user })}
                         className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                      >
+                       id="btnBusinessDetailPage154">
                         <Eye className="size-4" aria-hidden="true" />
                         Open account
                       </button>
