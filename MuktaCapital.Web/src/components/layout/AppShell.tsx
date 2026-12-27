@@ -223,8 +223,8 @@ function PaperTradingHeaderToggle({ enabled, loading, busy, onToggle }: {
     <div className="flex items-center gap-2" title="Virtual orders only; no live broker orders are sent">
       <span className="hidden text-xs font-semibold text-slate-500 sm:inline dark:text-slate-400">Paper</span>
       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>{enabled ? 'ON' : 'OFF'}</span>
-      <Button id="btnHeaderPaperTradingToggle" type="button" role="switch" aria-label="Paper trading" aria-checked={enabled} disabled={loading || busy} onClick={onToggle}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:focus-visible:ring-offset-slate-900 ${enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}>
+      <Button id="btnHeaderPaperTradingToggle" variant="ghost" type="button" role="switch" aria-label="Paper trading" aria-checked={enabled} disabled={loading || busy} onClick={onToggle}
+        className={`!h-6 !w-11 !shrink-0 !justify-start !gap-0 !rounded-full !p-0 !shadow-none transition focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 dark:focus-visible:ring-offset-slate-900 ${enabled ? '!bg-emerald-500' : '!bg-slate-300 dark:!bg-slate-700'}`}>
         <span className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-6' : 'translate-x-1'}`} />
       </Button>
       {enabled ? <Power className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <PowerOff className="size-4 text-slate-400" aria-hidden="true" />}
