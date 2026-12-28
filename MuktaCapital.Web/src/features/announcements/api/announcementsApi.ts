@@ -7,7 +7,10 @@ export type AnnouncementCategory =
   | 'Split'
   | 'Result'
   | 'Listing'
-  | 'Other';
+  | 'Concall'
+  | 'Other'
+  | 'AnnualReport'
+  | 'CreditRating';
 
 export type AnnouncementType = 'NSE' | 'BSE' | 'Both';
 
@@ -22,6 +25,9 @@ export const ANNOUNCEMENT_CATEGORIES: readonly AnnouncementCategory[] = [
   'Result',
   'Listing',
   'Other',
+  'Concall',
+  'AnnualReport',
+  'CreditRating',
 ];
 
 const ANNOUNCEMENT_TYPES: readonly AnnouncementType[] = ['NSE', 'BSE', 'Both'];
@@ -45,6 +51,40 @@ export interface Announcement {
   publishedDateUtc: string;
   sourceUrl: string | null;
   pdfUrl: string | null;
+  concall?: AnnouncementConcall | null;
+  stockDocument?: AnnouncementStockDocument | null;
+}
+
+export type ConcallDocumentType = 'Recording' | 'Presentation' | 'Transcript' | 'Other';
+
+export interface AnnouncementConcallDocument {
+  id: string;
+  documentType: ConcallDocumentType;
+  title: string;
+  documentUrl: string;
+  source: string;
+  publishedAtUtc: string;
+}
+
+export interface AnnouncementConcall {
+  id: string;
+  eventDateUtc: string | null;
+  documents: AnnouncementConcallDocument[];
+}
+
+export type StockDocumentType = 'AnnualReport' | 'CreditRating';
+
+export interface AnnouncementStockDocument {
+  id: string;
+  documentType: StockDocumentType;
+  title: string;
+  documentUrl: string;
+  source: string;
+  fiscalYear: string | null;
+  ratingAgency: string | null;
+  ratingValue: string | null;
+  outlook: string | null;
+  publishedAtUtc: string;
 }
 
 export interface PagedResult<T> {

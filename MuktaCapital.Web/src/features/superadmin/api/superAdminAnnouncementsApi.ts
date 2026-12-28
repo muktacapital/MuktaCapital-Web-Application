@@ -8,6 +8,9 @@ export interface SyncResult {
   newAnnouncementsSaved: number;
   alreadyInDatabase: number;
   crossExchangeDuplicates: number;
+  newConcallsSaved: number;
+  newConcallDocumentsSaved: number;
+  newStockDocumentsSaved: number;
   errors: string[];
 }
 

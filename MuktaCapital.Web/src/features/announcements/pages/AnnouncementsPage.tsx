@@ -4,7 +4,9 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
+  Headphones,
   Newspaper,
+  Presentation,
   RefreshCw,
 } from 'lucide-react';
 
@@ -34,6 +36,9 @@ const CATEGORY_LABEL: Record<AnnouncementCategory, string> = {
   Result: 'Result',
   Listing: 'Listing',
   Other: 'Other',
+  Concall: 'Concall',
+  AnnualReport: 'Annual report',
+  CreditRating: 'Credit rating',
 };
 
 // Feed se aaye links: sirf http/https.
@@ -53,6 +58,12 @@ const safeUrl = (url: string | null): string | null => {
 
 const exchangeLabel = (item: Announcement): string =>
   item.type === 'Both' ? 'NSE + BSE' : item.exchange;
+
+const CONCALL_RESOURCES = [
+  { type: 'Transcript', label: 'Transcript', icon: FileText },
+  { type: 'Presentation', label: 'PPT', icon: Presentation },
+  { type: 'Recording', label: 'REC', icon: Headphones },
+] as const;
 
 interface Loaded {
   key: string;
@@ -161,11 +172,11 @@ export default function AnnouncementsPage() {
 
           <div>
             <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-              News
+              Announcements & Concalls
             </h1>
 
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Corporate announcements from NSE and BSE.
+              NSE and BSE disclosures, with concall documents when available.
             </p>
           </div>
         </div>
@@ -179,6 +190,69 @@ export default function AnnouncementsPage() {
           <RefreshCw size={20} aria-hidden="true" />
           Reload
         </Button>
+      </div>
+
+      <div className="mt-5 inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+        <button
+          id="btnAnnouncementFilterAll"
+          type="button"
+          aria-pressed={category === ''}
+          onClick={() => {
+            setCategory('');
+            resetPage();
+          }}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === ''
+            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
+        >
+          All updates
+        </button>
+        <button
+          id="btnAnnouncementFilterConcalls"
+          type="button"
+          aria-pressed={category === 'Concall'}
+          onClick={() => {
+            setCategory('Concall');
+            resetPage();
+          }}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'Concall'
+            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
+        >
+          Concalls
+        </button>
+        <button
+          id="btnAnnouncementFilterAnnualReports"
+          type="button"
+          aria-pressed={category === 'AnnualReport'}
+          onClick={() => {
+            setCategory('AnnualReport');
+            resetPage();
+          }}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'AnnualReport'
+            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
+        >
+          Annual reports
+        </button>
+        <button
+          id="btnAnnouncementFilterCreditRatings"
+          type="button"
+          aria-pressed={category === 'CreditRating'}
+          onClick={() => {
+            setCategory('CreditRating');
+            resetPage();
+          }}
+          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'CreditRating'
+            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
+        >
+          Credit ratings
+        </button>
       </div>
 
       {/* Filters */}
@@ -278,7 +352,7 @@ export default function AnnouncementsPage() {
                     </span>
 
                     <Badge>{exchangeLabel(item)}</Badge>
-                    <Badge tone={item.category === 'Dividend' || item.category === 'Bonus' ? 'success' : item.category === 'Listing' ? 'warning' : 'neutral'}>{CATEGORY_LABEL[item.category]}</Badge>
+                    <Badge tone={item.category === 'Dividend' || item.category === 'Bonus' ? 'success' : item.category === 'Listing' || item.category === 'Concall' ? 'warning' : 'neutral'}>{CATEGORY_LABEL[item.category]}</Badge>
 
                     <span className="ml-auto text-slate-500 dark:text-slate-400">
                       {formatDateTime(item.publishedDateUtc)} IST
@@ -289,6 +363,86 @@ export default function AnnouncementsPage() {
                     {item.subject}
                   </p>
                 </button>
+
+                {item.concall && (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
+                    {CONCALL_RESOURCES.map((resource) => {
+                      const document = item.concall?.documents.find(
+                        (candidate) => candidate.documentType === resource.type,
+                      );
+                      const url = document ? safeUrl(document.documentUrl) : null;
+                      const Icon = resource.icon;
+
+                      return url ? (
+                        <a
+                          key={resource.type}
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={document?.title}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                        >
+                          <Icon className="size-4" aria-hidden="true" />
+                          {resource.label}
+                        </a>
+                      ) : (
+                        <span
+                          key={resource.type}
+                          title={`${resource.label} link not available in source filing`}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500"
+                        >
+                          <Icon className="size-4" aria-hidden="true" />
+                          {resource.label}
+                        </span>
+                      );
+                    })}
+                    {item.concall.documents
+                      .filter((document) => document.documentType === 'Other')
+                      .map((document) => {
+                        const url = safeUrl(document.documentUrl);
+                        return url ? (
+                          <a
+                            key={document.id}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={document.title}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            <ExternalLink className="size-4" aria-hidden="true" />
+                            Filing
+                          </a>
+                        ) : null;
+                      })}
+                  </div>
+                )}
+
+                {item.stockDocument && (
+                  <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
+                    {safeUrl(item.stockDocument.documentUrl) && (
+                      <a
+                        href={safeUrl(item.stockDocument.documentUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={item.stockDocument.title}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      >
+                        <FileText className="size-4" aria-hidden="true" />
+                        {item.stockDocument.documentType === 'AnnualReport' ? 'Annual report' : 'Rating report'}
+                      </a>
+                    )}
+                    {item.stockDocument.documentType === 'AnnualReport' && item.stockDocument.fiscalYear && (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">FY {item.stockDocument.fiscalYear}</span>
+                    )}
+                    {item.stockDocument.documentType === 'CreditRating' && (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {[item.stockDocument.ratingAgency, item.stockDocument.ratingValue, item.stockDocument.outlook]
+                          .filter(Boolean)
+                          .join(' · ') || 'Rating details in source report'}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Expanded Details */}
                 {open && (
@@ -338,6 +492,7 @@ export default function AnnouncementsPage() {
                         No attachment.
                       </p>
                     )}
+
                   </div>
                 )}
               </li>

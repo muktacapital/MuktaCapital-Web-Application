@@ -77,7 +77,9 @@ export default function SuperAdminAnnouncementsPage() {
       setLastResult(result);
 
       if (result.success) {
-        toast.success(`Sync finished: ${result.newAnnouncementsSaved} new announcement(s).`);
+        toast.success(
+          `Sync finished: ${result.newAnnouncementsSaved} announcements, ${result.newConcallsSaved} concalls, ${result.newConcallDocumentsSaved} concall links, and ${result.newStockDocumentsSaved} annual report/credit rating documents added.`,
+        );
       } else {
         toast.error('Sync finished with errors. See the details below.');
       }
@@ -138,11 +140,14 @@ export default function SuperAdminAnnouncementsPage() {
             Last manual sync: {lastResult.message}
           </p>
 
-          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
             <Stat label="Fetched" value={lastResult.fetchedCount} />
             <Stat label="New saved" value={lastResult.newAnnouncementsSaved} />
             <Stat label="Already saved" value={lastResult.alreadyInDatabase} />
             <Stat label="Duplicates" value={lastResult.crossExchangeDuplicates} />
+            <Stat label="New concalls" value={lastResult.newConcallsSaved} />
+            <Stat label="Concall links" value={lastResult.newConcallDocumentsSaved} />
+            <Stat label="Reports & ratings" value={lastResult.newStockDocumentsSaved} />
           </dl>
 
           {lastResult.errors.length > 0 && (
