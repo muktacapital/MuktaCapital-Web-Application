@@ -16,9 +16,9 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="size-10 px-0 text-slate-600 dark:text-slate-300"
+      className="size-12 px-0 text-slate-600 dark:text-slate-300"
     >
-      {isDark ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+      {isDark ? <Sun className="size-6" aria-hidden="true" /> : <Moon className="size-6" aria-hidden="true" />}
     </Button>
   );
 }
