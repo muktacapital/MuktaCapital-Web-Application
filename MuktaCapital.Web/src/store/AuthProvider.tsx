@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode,
 } from 'react';
-import {setAuthFailureHandler, tokenStorage, type AuthResponse, type UserInfo,
+import {restoreBaseSession, setAuthFailureHandler, tokenStorage, type AuthResponse, type UserInfo,
 } from '../api/axiosClient';
 import { supportSession, type SupportSessionData } from '../api/supportSession';
 import { logoutUser } from '../features/auth/api/authApi';
@@ -61,20 +61,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAuthFailureHandler(() => setBaseUser(null));
   }, []);
 
+  // Access tokens live in memory, so restore the base login in each newly opened tab.
+  // A Super Admin support session has its own token and must not trigger base-session restore.
+  useEffect(() => {
+    if (!baseUser || support) return;
+    // 401 handling clears a genuinely expired session centrally. Keep the
+    // cached identity during temporary network or rate-limit failures.
+    void restoreBaseSession().catch(() => undefined);
+  }, [baseUser, support]);
+
   const login = useCallback((auth: AuthResponse) => {
     tokenStorage.setSession(auth);
     setBaseUser(auth.user ?? null);
   }, []);
 
   const logout = useCallback(async () => {
-    const refreshToken = localStorage.getItem('mc_refresh_token');
-
     await endAllSupportSessions();
 
     try {
-      if (refreshToken) {
-        await logoutUser(refreshToken);
-      }
+      await logoutUser();
     } catch {
       // Server tak na pahunche to bhi local logout hona chahiye
     }

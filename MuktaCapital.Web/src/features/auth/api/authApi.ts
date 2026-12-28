@@ -24,7 +24,7 @@ export const loginUser = async (payload: LoginPayload): Promise<AuthResponse> =>
   return response.data;
 };
 
-export const logoutUser = async (refreshToken: string): Promise<void> => {
+export const logoutUser = async (): Promise<void> => {
   // Logout fail ho to bhi user ko bahar nikalna hai, isliye toast nahi
-  await api.post(API_ENDPOINTS.logout, { refreshToken }, { skipErrorToast: true });
+  await api.post(API_ENDPOINTS.logout, null, { skipErrorToast: true });
 };

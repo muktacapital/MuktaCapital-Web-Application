@@ -26,10 +26,14 @@ const HTTP_STATUS = {
 const NO_REFRESH_URLS: string[] = [API_ENDPOINTS.login, API_ENDPOINTS.register];
 
 const AUTH_STORAGE_KEYS = {
-  accessToken: 'mc_access_token',
-  refreshToken: 'mc_refresh_token',
   user: 'mc_user',
 } as const;
+let inMemoryAccessToken: string | null = null;
+// Remove tokens left behind by earlier builds that stored bearer credentials in Web Storage.
+if (typeof window !== 'undefined') {
+  localStorage.removeItem('mc_access_token');
+  localStorage.removeItem('mc_refresh_token');
+}
 
 // ======================================================
 // TYPES (backend ke AuthResponse aur error formats se match)
@@ -46,8 +50,6 @@ export interface UserInfo {
 export interface AuthResponse {
   accessToken: string;
   accessTokenExpiresAtUtc: string;
-  refreshToken: string;
-  refreshTokenExpiresAtUtc: string;
   user?: UserInfo;
 }
 
@@ -82,14 +84,12 @@ export const tokenStorage = {
   getAccessToken: (): string | null =>
     supportSession.isActive()
       ? supportSession.getToken()
-      : localStorage.getItem(AUTH_STORAGE_KEYS.accessToken),
+      : inMemoryAccessToken,
 
   // Support session mein refresh nahi hota
-  getRefreshToken: (): string | null =>
-    supportSession.isActive() ? null : localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken),
 
   // Super Admin ka apna login (support overlay ko chhode bina)
-  hasBaseSession: (): boolean => localStorage.getItem(AUTH_STORAGE_KEYS.accessToken) !== null,
+  hasBaseSession: (): boolean => localStorage.getItem(AUTH_STORAGE_KEYS.user) !== null,
 
   getBaseUser: (): UserInfo | null => {
     const raw = localStorage.getItem(AUTH_STORAGE_KEYS.user);
@@ -117,16 +117,14 @@ export const tokenStorage = {
 
   // Login, register aur refresh ke baad yahi call hota hai
   setSession: (auth: AuthResponse): void => {
-    localStorage.setItem(AUTH_STORAGE_KEYS.accessToken, auth.accessToken);
-    localStorage.setItem(AUTH_STORAGE_KEYS.refreshToken, auth.refreshToken);
+    inMemoryAccessToken = auth.accessToken;
     if (auth.user) {
       localStorage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(auth.user));
     }
   },
 
   clear: (): void => {
-    localStorage.removeItem(AUTH_STORAGE_KEYS.accessToken);
-    localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
+    inMemoryAccessToken = null;
     localStorage.removeItem(AUTH_STORAGE_KEYS.user);
   },
 };
@@ -176,6 +174,7 @@ const handleSessionExpired = (): void => {
 export const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 30_000,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -284,17 +283,12 @@ const showErrorToast = (error: AxiosError<ApiErrorResponse>): void => {
 let refreshPromise: Promise<string> | null = null;
 
 const refreshAccessToken = async (): Promise<string> => {
-  const currentRefreshToken = tokenStorage.getRefreshToken();
-  if (!currentRefreshToken) {
-    throw new Error('Refresh token is missing.');
-  }
-
   // Plain axios: apne interceptors se bachne ke liye (infinite loop na ho).
-  // withCredentials nahi: backend abhi cookies/credentials allow nahi karta.
+  // Cookie ko API ke cross-origin refresh request ke saath bhejna zaroori hai.
   const response = await axios.post<AuthResponse>(
     `${API_BASE_URL}${API_ENDPOINTS.refresh}`,
-    { refreshToken: currentRefreshToken },
-    { headers: { 'Content-Type': 'application/json' } },
+    null,
+    { headers: { 'Content-Type': 'application/json' }, withCredentials: true },
   );
 
   if (!response.data.accessToken) {
@@ -308,9 +302,21 @@ const refreshAccessToken = async (): Promise<string> => {
 // Kai requests ek saath 401 paayein to refresh sirf ek baar chalta hai
 const getRefreshedToken = (): Promise<string> => {
   if (!refreshPromise) {
-    refreshPromise = refreshAccessToken()
+    const refreshAcrossTabs = (): Promise<string> => {
+      // Refresh tokens rotate on the server. Serialize refreshes across tabs so
+      // two tabs cannot submit the same cookie and trigger reuse detection.
+      if (typeof navigator !== 'undefined' && navigator.locks) {
+        return navigator.locks.request('muktacapital-auth-refresh', { mode: 'exclusive' }, refreshAccessToken);
+      }
+      return refreshAccessToken();
+    };
+
+    refreshPromise = refreshAcrossTabs()
       .catch((error: unknown) => {
-        handleSessionExpired();
+        // A transient network / server / rate-limit failure must not log the user out.
+        if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.unauthorized) {
+          handleSessionExpired();
+        }
         throw error;
       })
       .finally(() => {
@@ -319,6 +325,9 @@ const getRefreshedToken = (): Promise<string> => {
   }
   return refreshPromise;
 };
+
+/** Restore the base browser session in a fresh tab using the HttpOnly refresh cookie. */
+export const restoreBaseSession = (): Promise<string> => getRefreshedToken();
 
 // ======================================================
 // REQUEST INTERCEPTOR
