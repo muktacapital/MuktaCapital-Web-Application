@@ -42,7 +42,7 @@ const CATEGORY_LABEL: Record<AnnouncementCategory, string> = {
 };
 
 // Feed se aaye links: sirf http/https.
-const safeUrl = (url: string | null): string | null => {
+const safeUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
 
   try {
@@ -362,42 +362,68 @@ export default function AnnouncementsPage() {
                   <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {item.subject}
                   </p>
+                  {item.concall?.title && item.concall.title !== item.subject && (
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                      {item.concall.title}
+                    </p>
+                  )}
                 </button>
 
                 {item.concall && (
                   <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-4 py-3 dark:border-slate-800">
-                    {CONCALL_RESOURCES.map((resource) => {
-                      const document = item.concall?.documents.find(
-                        (candidate) => candidate.documentType === resource.type,
-                      );
-                      const url = document ? safeUrl(document.documentUrl) : null;
+                    {item.concall.eventDateUtc && (
+                      <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Scheduled {formatDateTime(item.concall.eventDateUtc)} IST
+                      </span>
+                    )}
+                    {safeUrl(item.concall.meetingUrl) && (
+                      <a
+                        href={safeUrl(item.concall.meetingUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                      >
+                        <ExternalLink className="size-4" aria-hidden="true" />
+                        Call registration
+                      </a>
+                    )}
+                    {CONCALL_RESOURCES.flatMap((resource) => {
+                      const documents = item.concall?.documents.filter(
+                        (candidate) => candidate.documentType === resource.type && safeUrl(candidate.documentUrl),
+                      ) ?? [];
                       const Icon = resource.icon;
 
-                      return url ? (
+                      if (documents.length === 0) {
+                        return (
+                          <span
+                            key={resource.type}
+                            aria-disabled="true"
+                            title={`${resource.label} link is not available yet`}
+                            className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500"
+                          >
+                            <Icon className="size-4" aria-hidden="true" />
+                            {resource.label}
+                          </span>
+                        );
+                      }
+
+                      return documents.map((document) => (
                         <a
-                          key={resource.type}
-                          href={url}
+                          key={document.id}
+                          href={safeUrl(document.documentUrl)!}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={document?.title}
+                          title={document.title}
                           className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                         >
                           <Icon className="size-4" aria-hidden="true" />
                           {resource.label}
                         </a>
-                      ) : (
-                        <span
-                          key={resource.type}
-                          title={`${resource.label} link not available in source filing`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500"
-                        >
-                          <Icon className="size-4" aria-hidden="true" />
-                          {resource.label}
-                        </span>
-                      );
+                      ));
                     })}
                     {item.concall.documents
-                      .filter((document) => document.documentType === 'Other')
+                      .filter((document) => document.documentType === 'Other'
+                        && !document.documentUrl.toLowerCase().endsWith('.xml'))
                       .map((document) => {
                         const url = safeUrl(document.documentUrl);
                         return url ? (

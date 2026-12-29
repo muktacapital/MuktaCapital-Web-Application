@@ -70,6 +70,8 @@ export interface AnnouncementConcall {
   id: string;
   eventDateUtc: string | null;
   documents: AnnouncementConcallDocument[];
+  meetingUrl?: string | null;
+  title?: string | null;
 }
 
 export type StockDocumentType = 'AnnualReport' | 'CreditRating';
