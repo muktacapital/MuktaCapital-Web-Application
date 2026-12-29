@@ -335,7 +335,10 @@ export default function AppRoutes() {
               <Route path="dashboard" element={<TraderDashboard />} />   {/* /trader */}
               <Route path="strategies" element={<ApprovedStrategies />} />
               <Route path="my-strategies" element={<MyStrategies />} />
-              <Route path="news" element={<AnnouncementsPage />} />
+             <Route path="news" element={<AnnouncementsPage />} />
+             <Route path="concall" element={<AnnouncementsPage />} />
+             <Route path="annual-report" element={<AnnouncementsPage />} />
+             <Route path="credit-rating" element={<AnnouncementsPage />} />
               <Route path="backtest" element={<PlaceholderPage title="Backtest" />} />
               <Route path="orders" element={<PaperOrdersPage />} />
               <Route path="portfolio" element={<PaperPortfolioPage />} />

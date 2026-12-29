@@ -1,30 +1,11 @@
-
-import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FileText,
-  Headphones,
-  Newspaper,
-  Presentation,
-  RefreshCw,
-} from 'lucide-react';
-
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, Headphones, Newspaper, Presentation, RefreshCw,} from 'lucide-react';
 import { useEffect, useState } from 'react';
-
-import {
-  ANNOUNCEMENT_CATEGORIES,
-  listAnnouncements,
-  listStocks,
-  type Announcement,
-  type AnnouncementCategory,
-  type Exchange,
-  type PagedResult,
-  type StockOption,
+import { useLocation, useNavigate } from 'react-router-dom';
+import {ANNOUNCEMENT_CATEGORIES,listAnnouncements,listStocks,type Announcement,type AnnouncementCategory,
+  type Exchange,type PagedResult,type StockOption,
 } from '../api/announcementsApi';
-
 import { formatDateTime } from '../../../lib/format';
-import { Badge, Button, EmptyState, ErrorState, LoadingState, Select } from '../../../design-system';
+import { Badge, Button, EmptyState, ErrorState, LoadingState, Select,} from '../../../design-system';
 
 const PAGE_SIZE = 15;
 
@@ -41,13 +22,18 @@ const CATEGORY_LABEL: Record<AnnouncementCategory, string> = {
   CreditRating: 'Credit rating',
 };
 
-// Feed se aaye links: sirf http/https.
+const FILTERS: {value: '' | AnnouncementCategory;label: string;path: string;}[] = [
+  { value: '', label: 'All updates', path: 'news' },
+  { value: 'Concall', label: 'Concalls', path: 'concall' },
+  { value: 'AnnualReport', label: 'Annual reports', path: 'annual-report' },
+  { value: 'CreditRating', label: 'Credit ratings', path: 'credit-rating' },
+];
+
 const safeUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
 
   try {
     const parsed = new URL(url);
-
     return parsed.protocol === 'https:' || parsed.protocol === 'http:'
       ? parsed.toString()
       : null;
@@ -71,16 +57,24 @@ interface Loaded {
 }
 
 export default function AnnouncementsPage() {
+  const navigate = useNavigate();
+  const routerLocation = useLocation();
   const [stocks, setStocks] = useState<StockOption[]>([]);
   const [stockId, setStockId] = useState('');
   const [exchange, setExchange] = useState<'' | Exchange>('');
-  const [category, setCategory] = useState<
-    '' | AnnouncementCategory
-  >('');
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+
+  const category: '' | AnnouncementCategory =
+    routerLocation.pathname.endsWith('/concall')
+      ? 'Concall'
+      : routerLocation.pathname.endsWith('/annual-report')
+        ? 'AnnualReport'
+        : routerLocation.pathname.endsWith('/credit-rating')
+          ? 'CreditRating'
+          : '';
 
   const requestKey = [
     stockId,
@@ -97,7 +91,11 @@ export default function AnnouncementsPage() {
     ? Math.max(Math.ceil(data.totalCount / data.pageSize), 1)
     : 1;
 
-  // Stocks dropdown load
+  useEffect(() => {
+    setPage(1);
+    setOpenId(null);
+  }, [category]);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -114,7 +112,6 @@ export default function AnnouncementsPage() {
     return () => controller.abort();
   }, []);
 
-  // Announcements load
   useEffect(() => {
     const controller = new AbortController();
 
@@ -130,40 +127,44 @@ export default function AnnouncementsPage() {
     )
       .then((result) => {
         if (!controller.signal.aborted) {
-          setLoaded({
-            key: requestKey,
-            data: result,
-          });
+          setLoaded({ key: requestKey, data: result });
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setLoaded({
-            key: requestKey,
-            data: null,
-          });
+          setLoaded({ key: requestKey, data: null });
         }
       });
 
     return () => controller.abort();
   }, [stockId, exchange, category, page, requestKey]);
 
-  // Filter change hone par page reset
   const resetPage = () => {
     setPage(1);
     setOpenId(null);
   };
 
-  // Expand / Collapse announcement
-  const handleToggle = (item: Announcement) => {
-    setOpenId((current) =>
-      current === item.id ? null : item.id,
+  const handleCategoryChange = (nextCategory: '' | AnnouncementCategory) => {
+    const selectedFilter = FILTERS.find(
+      (filter) => filter.value === nextCategory,
     );
+
+    if (!selectedFilter) return;
+
+    const basePath = routerLocation.pathname.replace(
+      /\/(news|concall|annual-report|credit-rating)\/?$/,
+      '',
+    );
+
+    navigate(`${basePath}/${selectedFilter.path}`);
+  };
+
+  const handleToggle = (item: Announcement) => {
+    setOpenId((current) => (current === item.id ? null : item.id));
   };
 
   return (
     <div>
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
@@ -174,7 +175,6 @@ export default function AnnouncementsPage() {
             <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
               Announcements & Concalls
             </h1>
-
             <p className="text-sm text-slate-500 dark:text-slate-400">
               NSE and BSE disclosures, with concall documents when available.
             </p>
@@ -192,72 +192,27 @@ export default function AnnouncementsPage() {
         </Button>
       </div>
 
-      <div className="mt-5 inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
-        <button
-          id="btnAnnouncementFilterAll"
-          type="button"
-          aria-pressed={category === ''}
-          onClick={() => {
-            setCategory('');
-            resetPage();
-          }}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === ''
-            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+      {/* Category buttons; clicking changes the URL */}
+      <div className="mt-5 inline-flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-900">
+        {FILTERS.map((filter) => (
+          <button
+            key={filter.path}
+            type="button"
+            aria-pressed={category === filter.value}
+            onClick={() => handleCategoryChange(filter.value)}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              category === filter.value
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
             }`}
-        >
-          All updates
-        </button>
-        <button
-          id="btnAnnouncementFilterConcalls"
-          type="button"
-          aria-pressed={category === 'Concall'}
-          onClick={() => {
-            setCategory('Concall');
-            resetPage();
-          }}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'Concall'
-            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
-        >
-          Concalls
-        </button>
-        <button
-          id="btnAnnouncementFilterAnnualReports"
-          type="button"
-          aria-pressed={category === 'AnnualReport'}
-          onClick={() => {
-            setCategory('AnnualReport');
-            resetPage();
-          }}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'AnnualReport'
-            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
-        >
-          Annual reports
-        </button>
-        <button
-          id="btnAnnouncementFilterCreditRatings"
-          type="button"
-          aria-pressed={category === 'CreditRating'}
-          onClick={() => {
-            setCategory('CreditRating');
-            resetPage();
-          }}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === 'CreditRating'
-            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-            : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
-        >
-          Credit ratings
-        </button>
+          >
+            {filter.label}
+          </button>
+        ))}
       </div>
 
-      {/* Filters */}
+      {/* Stock, exchange and category dropdowns */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {/* Stock Filter */}
         <Select
           id="ddlAnnouncementStock"
           aria-label="Stock"
@@ -268,7 +223,6 @@ export default function AnnouncementsPage() {
           }}
         >
           <option value="">All stocks</option>
-
           {stocks.map((stock) => (
             <option key={stock.id} value={stock.id}>
               {stock.symbol} - {stock.name}
@@ -276,7 +230,6 @@ export default function AnnouncementsPage() {
           ))}
         </Select>
 
-        {/* Exchange Filter */}
         <Select
           id="ddlAnnouncementExchange"
           aria-label="Exchange"
@@ -291,20 +244,17 @@ export default function AnnouncementsPage() {
           <option value="BSE">BSE</option>
         </Select>
 
-        {/* Category Filter */}
         <Select
           id="ddlAnnouncementCategory"
           aria-label="Category"
           value={category}
           onChange={(event) => {
-            setCategory(
+            handleCategoryChange(
               event.target.value as '' | AnnouncementCategory,
             );
-            resetPage();
           }}
         >
           <option value="">All categories</option>
-
           {ANNOUNCEMENT_CATEGORIES.map((item) => (
             <option key={item} value={item}>
               {CATEGORY_LABEL[item]}
@@ -313,20 +263,22 @@ export default function AnnouncementsPage() {
         </Select>
       </div>
 
-      {/* Loading */}
       {loading && <LoadingState label="Loading announcements..." />}
 
-      {/* Error */}
       {!loading && !data && (
-        <ErrorState message="Could not load announcements. Please try again." onRetry={() => setReloadKey(value => value + 1)} />
+        <ErrorState
+          message="Could not load announcements. Please try again."
+          onRetry={() => setReloadKey((value) => value + 1)}
+        />
       )}
 
-      {/* Empty State */}
       {!loading && data && data.items.length === 0 && (
-        <EmptyState title="No announcements found." description="Try changing the filters." />
+        <EmptyState
+          title="No announcements found."
+          description="Try changing the filters."
+        />
       )}
 
-      {/* Announcement List */}
       {!loading && data && data.items.length > 0 && (
         <ul className="mt-6 space-y-3">
           {data.items.map((item) => {
@@ -339,7 +291,6 @@ export default function AnnouncementsPage() {
                 key={item.id}
                 className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
               >
-                {/* Announcement Header */}
                 <button
                   type="button"
                   onClick={() => handleToggle(item)}
@@ -352,7 +303,19 @@ export default function AnnouncementsPage() {
                     </span>
 
                     <Badge>{exchangeLabel(item)}</Badge>
-                    <Badge tone={item.category === 'Dividend' || item.category === 'Bonus' ? 'success' : item.category === 'Listing' || item.category === 'Concall' ? 'warning' : 'neutral'}>{CATEGORY_LABEL[item.category]}</Badge>
+                    <Badge
+                      tone={
+                        item.category === 'Dividend' ||
+                        item.category === 'Bonus'
+                          ? 'success'
+                          : item.category === 'Listing' ||
+                              item.category === 'Concall'
+                            ? 'warning'
+                            : 'neutral'
+                      }
+                    >
+                      {CATEGORY_LABEL[item.category]}
+                    </Badge>
 
                     <span className="ml-auto text-slate-500 dark:text-slate-400">
                       {formatDateTime(item.publishedDateUtc)} IST
@@ -362,11 +325,13 @@ export default function AnnouncementsPage() {
                   <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {item.subject}
                   </p>
-                  {item.concall?.title && item.concall.title !== item.subject && (
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                      {item.concall.title}
-                    </p>
-                  )}
+
+                  {item.concall?.title &&
+                    item.concall.title !== item.subject && (
+                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                        {item.concall.title}
+                      </p>
+                    )}
                 </button>
 
                 {item.concall && (
@@ -376,6 +341,7 @@ export default function AnnouncementsPage() {
                         Scheduled {formatDateTime(item.concall.eventDateUtc)} IST
                       </span>
                     )}
+
                     {safeUrl(item.concall.meetingUrl) && (
                       <a
                         href={safeUrl(item.concall.meetingUrl)!}
@@ -387,10 +353,15 @@ export default function AnnouncementsPage() {
                         Call registration
                       </a>
                     )}
+
                     {CONCALL_RESOURCES.flatMap((resource) => {
-                      const documents = item.concall?.documents.filter(
-                        (candidate) => candidate.documentType === resource.type && safeUrl(candidate.documentUrl),
-                      ) ?? [];
+                      const documents =
+                        item.concall?.documents.filter(
+                          (candidate) =>
+                            candidate.documentType === resource.type &&
+                            safeUrl(candidate.documentUrl),
+                        ) ?? [];
+
                       const Icon = resource.icon;
 
                       if (documents.length === 0) {
@@ -421,11 +392,16 @@ export default function AnnouncementsPage() {
                         </a>
                       ));
                     })}
+
                     {item.concall.documents
-                      .filter((document) => document.documentType === 'Other'
-                        && !document.documentUrl.toLowerCase().endsWith('.xml'))
+                      .filter(
+                        (document) =>
+                          document.documentType === 'Other' &&
+                          !document.documentUrl.toLowerCase().endsWith('.xml'),
+                      )
                       .map((document) => {
                         const url = safeUrl(document.documentUrl);
+
                         return url ? (
                           <a
                             key={document.id}
@@ -435,7 +411,10 @@ export default function AnnouncementsPage() {
                             title={document.title}
                             className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                           >
-                            <ExternalLink className="size-4" aria-hidden="true" />
+                            <ExternalLink
+                              className="size-4"
+                              aria-hidden="true"
+                            />
                             Filing
                           </a>
                         ) : null;
@@ -454,15 +433,26 @@ export default function AnnouncementsPage() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
                       >
                         <FileText className="size-4" aria-hidden="true" />
-                        {item.stockDocument.documentType === 'AnnualReport' ? 'Annual report' : 'Rating report'}
+                        {item.stockDocument.documentType === 'AnnualReport'
+                          ? 'Annual report'
+                          : 'Rating report'}
                       </a>
                     )}
-                    {item.stockDocument.documentType === 'AnnualReport' && item.stockDocument.fiscalYear && (
-                      <span className="text-xs text-slate-500 dark:text-slate-400">FY {item.stockDocument.fiscalYear}</span>
-                    )}
+
+                    {item.stockDocument.documentType === 'AnnualReport' &&
+                      item.stockDocument.fiscalYear && (
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          FY {item.stockDocument.fiscalYear}
+                        </span>
+                      )}
+
                     {item.stockDocument.documentType === 'CreditRating' && (
                       <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {[item.stockDocument.ratingAgency, item.stockDocument.ratingValue, item.stockDocument.outlook]
+                        {[
+                          item.stockDocument.ratingAgency,
+                          item.stockDocument.ratingValue,
+                          item.stockDocument.outlook,
+                        ]
                           .filter(Boolean)
                           .join(' · ') || 'Rating details in source report'}
                       </span>
@@ -470,7 +460,6 @@ export default function AnnouncementsPage() {
                   </div>
                 )}
 
-                {/* Expanded Details */}
                 {open && (
                   <div className="space-y-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-slate-800 dark:text-slate-300">
                     <p className="font-medium text-slate-900 dark:text-slate-100">
@@ -505,20 +494,14 @@ export default function AnnouncementsPage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                           >
-                            <FileText
-                              className="size-4"
-                              aria-hidden="true"
-                            />
+                            <FileText className="size-4" aria-hidden="true" />
                             PDF
                           </a>
                         )}
                       </div>
                     ) : (
-                      <p className="text-slate-400">
-                        No attachment.
-                      </p>
+                      <p className="text-slate-400">No attachment.</p>
                     )}
-
                   </div>
                 )}
               </li>
@@ -527,7 +510,6 @@ export default function AnnouncementsPage() {
         </ul>
       )}
 
-      {/* Pagination */}
       {data && data.totalCount > 0 && (
         <div className="mt-6 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
           <span>
@@ -554,9 +536,7 @@ export default function AnnouncementsPage() {
               variant="outline"
               type="button"
               onClick={() => {
-                setPage((value) =>
-                  Math.min(value + 1, totalPages),
-                );
+                setPage((value) => Math.min(value + 1, totalPages));
                 setOpenId(null);
               }}
               disabled={page >= totalPages}
