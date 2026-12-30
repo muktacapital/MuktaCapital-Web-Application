@@ -1,4 +1,7 @@
+
 import api from '../../../api/axiosClient';
+
+// ==================== Announcement Types ====================
 
 export type AnnouncementCategory =
   | 'CorporateAction'
@@ -16,7 +19,6 @@ export type AnnouncementType = 'NSE' | 'BSE' | 'Both';
 
 export type Exchange = 'NSE' | 'BSE';
 
-// Order backend ke enum jaisa hi rakho (enum number ho to bhi sahi naam mile)
 export const ANNOUNCEMENT_CATEGORIES: readonly AnnouncementCategory[] = [
   'CorporateAction',
   'Dividend',
@@ -30,7 +32,13 @@ export const ANNOUNCEMENT_CATEGORIES: readonly AnnouncementCategory[] = [
   'CreditRating',
 ];
 
-const ANNOUNCEMENT_TYPES: readonly AnnouncementType[] = ['NSE', 'BSE', 'Both'];
+const ANNOUNCEMENT_TYPES: readonly AnnouncementType[] = [
+  'NSE',
+  'BSE',
+  'Both',
+];
+
+// ==================== Announcement Interfaces ====================
 
 export interface StockOption {
   id: string;
@@ -55,7 +63,11 @@ export interface Announcement {
   stockDocument?: AnnouncementStockDocument | null;
 }
 
-export type ConcallDocumentType = 'Recording' | 'Presentation' | 'Transcript' | 'Other';
+export type ConcallDocumentType =
+  | 'Recording'
+  | 'Presentation'
+  | 'Transcript'
+  | 'Other';
 
 export interface AnnouncementConcallDocument {
   id: string;
@@ -89,6 +101,8 @@ export interface AnnouncementStockDocument {
   publishedAtUtc: string;
 }
 
+// ==================== Common Interfaces ====================
+
 export interface PagedResult<T> {
   items: T[];
   page: number;
@@ -106,28 +120,52 @@ export interface AnnouncementQuery {
   pageSize: number;
 }
 
-// Server enum ko number ya text, dono mein bhej sakta hai
-interface AnnouncementDto extends Omit<Announcement, 'category' | 'type'> {
+// ==================== Announcement DTO Mapping ====================
+
+interface AnnouncementDto
+  extends Omit<Announcement, 'category' | 'type'> {
   category: string | number;
   type: string | number;
 }
 
-const toCategory = (value: string | number): AnnouncementCategory => {
-  if (typeof value === 'number') return ANNOUNCEMENT_CATEGORIES[value] ?? 'Other';
+const toCategory = (
+  value: string | number,
+): AnnouncementCategory => {
+  if (typeof value === 'number') {
+    return ANNOUNCEMENT_CATEGORIES[value] ?? 'Other';
+  }
 
   return (
-    ANNOUNCEMENT_CATEGORIES.find((c) => c.toLowerCase() === value.toLowerCase()) ?? 'Other'
+    ANNOUNCEMENT_CATEGORIES.find(
+      (c) => c.toLowerCase() === value.toLowerCase(),
+    ) ?? 'Other'
   );
 };
 
-const toType = (value: string | number): AnnouncementType => {
-  if (typeof value === 'number') return ANNOUNCEMENT_TYPES[value] ?? 'NSE';
+const toType = (
+  value: string | number,
+): AnnouncementType => {
+  if (typeof value === 'number') {
+    return ANNOUNCEMENT_TYPES[value] ?? 'NSE';
+  }
 
-  return ANNOUNCEMENT_TYPES.find((t) => t.toLowerCase() === value.toLowerCase()) ?? 'NSE';
+  return (
+    ANNOUNCEMENT_TYPES.find(
+      (t) => t.toLowerCase() === value.toLowerCase(),
+    ) ?? 'NSE'
+  );
 };
 
-export const listStocks = async (signal?: AbortSignal): Promise<StockOption[]> => {
-  const response = await api.get<StockOption[]>('/api/announcements/stocks', { signal });
+// ==================== Announcement APIs ====================
+
+export const listStocks = async (
+  signal?: AbortSignal,
+): Promise<StockOption[]> => {
+  const response = await api.get<StockOption[]>(
+    '/api/announcements/stocks',
+    { signal },
+  );
+
   return response.data;
 };
 
@@ -135,18 +173,21 @@ export const listAnnouncements = async (
   query: AnnouncementQuery,
   signal?: AbortSignal,
 ): Promise<PagedResult<Announcement>> => {
-  const response = await api.get<PagedResult<AnnouncementDto>>('/api/announcements', {
-    params: {
-  stockId: query.stockId,
-  exchange: query.exchange,
-  category: query.category,
-  fromDate: query.fromDate,
-  toDate: query.toDate,
-  page: query.page,
-  pageSize: query.pageSize,
-},
-    signal,
-  });
+  const response = await api.get<PagedResult<AnnouncementDto>>(
+    '/api/announcements',
+    {
+      params: {
+        stockId: query.stockId,
+        exchange: query.exchange,
+        category: query.category,
+        fromDate: query.fromDate,
+        toDate: query.toDate,
+        page: query.page,
+        pageSize: query.pageSize,
+      },
+      signal,
+    },
+  );
 
   return {
     ...response.data,
@@ -158,3 +199,64 @@ export const listAnnouncements = async (
   };
 };
 
+// ==================== YouTube Interfaces ====================
+
+export interface YouTubeUploadRequest {
+  file: File;
+  title: string;
+  description: string;
+}
+
+export interface YouTubeShareRequest {
+  recordingUrl: string;
+  title: string;
+  description: string;
+}
+
+// ==================== YouTube APIs ====================
+
+// Google OAuth Connect
+export const connectYouTube = (): void => {
+  const baseUrl = api.defaults.baseURL || window.location.origin;
+
+  const connectUrl = new URL(
+    '/api/YouTube/connect',
+    baseUrl,
+  ).toString();
+
+  window.location.assign(connectUrl);
+};
+
+// Upload Video to YouTube
+export const uploadYouTubeVideo = async (
+  request: YouTubeUploadRequest,
+  signal?: AbortSignal,
+): Promise<string> => {
+  const formData = new FormData();
+
+  formData.append('file', request.file);
+  formData.append('title', request.title);
+  formData.append('description', request.description);
+
+  const response = await api.post<string>(
+    '/api/YouTube/upload',
+    formData,
+    { signal },
+  );
+
+  return response.data;
+};
+
+// Share Concall REC Recording to YouTube
+export const shareConcallToYouTube = async (
+  request: YouTubeShareRequest,
+  signal?: AbortSignal,
+): Promise<string> => {
+  const response = await api.post<string>(
+    '/api/YouTube/share-concall',
+    request,
+    { signal },
+  );
+
+  return response.data;
+};

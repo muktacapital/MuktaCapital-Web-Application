@@ -1,11 +1,38 @@
-import { ChevronLeft, ChevronRight, ExternalLink, FileText, Headphones, Newspaper, Presentation, RefreshCw,} from 'lucide-react';
+
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  Headphones,
+  Newspaper,
+  Presentation,
+  RefreshCw,
+  Video,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {ANNOUNCEMENT_CATEGORIES,listAnnouncements,listStocks,type Announcement,type AnnouncementCategory,
-  type Exchange,type PagedResult,type StockOption,
+import {
+  ANNOUNCEMENT_CATEGORIES,
+  listAnnouncements,
+  listStocks,
+  shareConcallToYouTube,
+  type Announcement,
+  type AnnouncementCategory,
+  type AnnouncementConcallDocument,
+  type Exchange,
+  type PagedResult,
+  type StockOption,
 } from '../api/announcementsApi';
 import { formatDateTime } from '../../../lib/format';
-import { Badge, Button, EmptyState, ErrorState, LoadingState, Select,} from '../../../design-system';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Select,
+} from '../../../design-system';
 
 const PAGE_SIZE = 15;
 
@@ -26,18 +53,23 @@ const CATEGORY_LABEL: Record<AnnouncementCategory, string> = {
   CreditRating: 'Credit rating',
 };
 
-const FILTERS: {value: '' | AnnouncementCategory;label: string;path: string;}[] = [
-  { value: '', label: 'All updates', path: 'news' },
-  { value: 'Concall', label: 'Concalls', path: 'concall' },
-  { value: 'AnnualReport', label: 'Annual reports', path: 'annual-report' },
-  { value: 'CreditRating', label: 'Credit ratings', path: 'credit-rating' },
-];
+const FILTERS: {
+  value: '' | AnnouncementCategory;
+  label: string;
+  path: string;
+}[] = [
+    { value: '', label: 'All updates', path: 'news' },
+    { value: 'Concall', label: 'Concalls', path: 'concall' },
+    { value: 'AnnualReport', label: 'Annual reports', path: 'annual-report' },
+    { value: 'CreditRating', label: 'Credit ratings', path: 'credit-rating' },
+  ];
 
 const safeUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
 
   try {
     const parsed = new URL(url);
+
     return parsed.protocol === 'https:' || parsed.protocol === 'http:'
       ? parsed.toString()
       : null;
@@ -63,6 +95,7 @@ interface Loaded {
 export default function AnnouncementsPage() {
   const navigate = useNavigate();
   const routerLocation = useLocation();
+
   const [stocks, setStocks] = useState<StockOption[]>([]);
   const [stockId, setStockId] = useState('');
   const [exchange, setExchange] = useState<'' | Exchange>('');
@@ -70,6 +103,11 @@ export default function AnnouncementsPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+
+  // YouTube upload states
+  const [uploadingRecordingId, setUploadingRecordingId] = useState<string | null>(null);
+  const [uploadedRecordings, setUploadedRecordings] = useState<Record<string, string>>({});
+  const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
 
   // Reload button ke click ko normal tab navigation se alag pehchanne ke liye.
   const previousReloadKey = useRef(reloadKey);
@@ -187,6 +225,84 @@ export default function AnnouncementsPage() {
     setOpenId((current) => (current === item.id ? null : item.id));
   };
 
+  // Share Concall REC recording to YouTube
+  const handleShareToYouTube = async (
+    item: Announcement,
+    document: AnnouncementConcallDocument,
+  ) => {
+    // Ek waqt mein ek hi recording upload hogi.
+    if (uploadingRecordingId !== null) return;
+
+    const recordingUrl = safeUrl(document.documentUrl);
+
+    if (!recordingUrl) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [document.id]: 'Invalid recording URL.',
+      }));
+      return;
+    }
+
+    setUploadingRecordingId(document.id);
+
+    setUploadErrors((prev) => ({
+      ...prev,
+      [document.id]: '',
+    }));
+
+    try {
+      const youtubeUrl = await shareConcallToYouTube({
+        recordingUrl,
+        title: `${item.stockSymbol} - Concall Recording`,
+        description: `${item.stockName} - Concall recording uploaded from MuktaCapital.`,
+      });
+
+      if (
+        typeof youtubeUrl !== 'string' ||
+        !youtubeUrl.trim() ||
+        !safeUrl(youtubeUrl)
+      ) {
+        throw new Error(
+          'YouTube upload completed but a valid video URL was not returned.',
+        );
+      }
+
+      // Successful upload ka YouTube URL state mein save karo.
+      setUploadedRecordings((prev) => ({
+        ...prev,
+        [document.id]: youtubeUrl,
+      }));
+
+      setUploadErrors((prev) => ({
+        ...prev,
+        [document.id]: '',
+      }));
+    } catch (error: unknown) {
+      const apiError = error as {
+        response?: {
+          data?: {
+            error?: string;
+            message?: string;
+          };
+        };
+        message?: string;
+      };
+
+      const message =
+        apiError.response?.data?.error ||
+        apiError.response?.data?.message ||
+        apiError.message ||
+        'YouTube upload failed. Please try again.';
+
+      setUploadErrors((prev) => ({
+        ...prev,
+        [document.id]: message,
+      }));
+    } finally {
+      setUploadingRecordingId(null);
+    }
+  };
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -224,11 +340,10 @@ export default function AnnouncementsPage() {
             type="button"
             aria-pressed={category === filter.value}
             onClick={() => handleCategoryChange(filter.value)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-              category === filter.value
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === filter.value
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+              : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`}
           >
             {filter.label}
           </button>
@@ -330,10 +445,10 @@ export default function AnnouncementsPage() {
                     <Badge
                       tone={
                         item.category === 'Dividend' ||
-                        item.category === 'Bonus'
+                          item.category === 'Bonus'
                           ? 'success'
                           : item.category === 'Listing' ||
-                              item.category === 'Concall'
+                            item.category === 'Concall'
                             ? 'warning'
                             : 'neutral'
                       }
@@ -390,31 +505,95 @@ export default function AnnouncementsPage() {
 
                       if (documents.length === 0) {
                         return (
-                          <span
+                          <div
                             key={resource.type}
-                            aria-disabled="true"
-                            title={`${resource.label} link is not available yet`}
-                            className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500"
+                            className="flex flex-wrap items-center gap-2"
                           >
-                            <Icon className="size-4" aria-hidden="true" />
-                            {resource.label}
-                          </span>
+                            <span
+                              aria-disabled="true"
+                              title={`${resource.label} link is not available yet`}
+                              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500"
+                            >
+                              <Icon className="size-4" aria-hidden="true" />
+                              {resource.label}
+                            </span>
+
+                            {resource.type === 'Recording' && (
+                              <button
+                                type="button"
+                                disabled
+                                title="REC recording is not available"
+                                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-400 opacity-60 dark:border-slate-700 dark:text-slate-500"
+                              >
+                                <Video className="size-4" aria-hidden="true" />
+                                Share to YouTube
+                              </button>
+                            )}
+                          </div>
                         );
                       }
 
-                      return documents.map((document) => (
-                        <a
-                          key={document.id}
-                          href={safeUrl(document.documentUrl)!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={document.title}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
-                        >
-                          <Icon className="size-4" aria-hidden="true" />
-                          {resource.label}
-                        </a>
-                      ));
+                      return documents.map((document) => {
+                        const uploadedUrl = uploadedRecordings[document.id];
+                        const isUploading = uploadingRecordingId === document.id;
+                        const uploadError = uploadErrors[document.id];
+
+                        return (
+                          <div
+                            key={document.id}
+                            className="flex flex-wrap items-center gap-2"
+                          >
+                            {/* Original document / recording link */}
+                            <a
+                              href={safeUrl(document.documentUrl)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={document.title}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                            >
+                              <Icon className="size-4" aria-hidden="true" />
+                              {resource.label}
+                            </a>
+                            {/* Share to YouTube - Always Visible */}
+                            {resource.type === 'Recording' && (
+                              <>
+                                {uploadedUrl ? (
+                                  <a
+                                    href={uploadedUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400"
+                                  >
+                                    <Video className="size-4" />
+                                    Uploaded Successfully
+                                    <ExternalLink className="size-3" />
+                                  </a>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleShareToYouTube(item, document)}
+                                    disabled={uploadingRecordingId !== null}
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
+                                  >
+                                    <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
+                                      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+                                    </svg>
+                                    {isUploading ? 'Uploading...' : 'Share to YouTube'}
+                                  </button>
+                                )}
+                                {uploadError && (
+                                  <span
+                                    role="alert"
+                                    className="w-full text-xs text-red-600 dark:text-red-400"
+                                  >
+                                    {uploadError}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      });
                     })}
 
                     {item.concall.documents
@@ -454,7 +633,7 @@ export default function AnnouncementsPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         title={item.stockDocument.title}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300"
                       >
                         <FileText className="size-4" aria-hidden="true" />
                         {item.stockDocument.documentType === 'AnnualReport'
