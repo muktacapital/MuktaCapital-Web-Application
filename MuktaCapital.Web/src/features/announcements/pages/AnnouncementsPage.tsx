@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, ExternalLink, FileText, Headphones, Newspaper, Presentation, RefreshCw,} from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {ANNOUNCEMENT_CATEGORIES,listAnnouncements,listStocks,type Announcement,type AnnouncementCategory,
   type Exchange,type PagedResult,type StockOption,
@@ -8,6 +8,10 @@ import { formatDateTime } from '../../../lib/format';
 import { Badge, Button, EmptyState, ErrorState, LoadingState, Select,} from '../../../design-system';
 
 const PAGE_SIZE = 15;
+
+// Component remount hone par bhi cache preserve rahega.
+// Cache key me stock, exchange, category aur page include hain.
+const announcementsCache = new Map<string, PagedResult<Announcement>>();
 
 const CATEGORY_LABEL: Record<AnnouncementCategory, string> = {
   CorporateAction: 'Corporate action',
@@ -67,6 +71,9 @@ export default function AnnouncementsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
+  // Reload button ke click ko normal tab navigation se alag pehchanne ke liye.
+  const previousReloadKey = useRef(reloadKey);
+
   const category: '' | AnnouncementCategory =
     routerLocation.pathname.endsWith('/concall')
       ? 'Concall'
@@ -76,12 +83,13 @@ export default function AnnouncementsPage() {
           ? 'CreditRating'
           : '';
 
+  // Har filter combination ka alag cache key.
+  // reloadKey ko cache key me include nahi karna hai.
   const requestKey = [
-    stockId,
-    exchange,
-    category,
+    stockId || 'all-stocks',
+    exchange || 'all-exchanges',
+    category || 'all-categories',
     page,
-    reloadKey,
   ].join('|');
 
   const loading = loaded?.key !== requestKey;
@@ -115,6 +123,18 @@ export default function AnnouncementsPage() {
   useEffect(() => {
     const controller = new AbortController();
 
+    // Reload button click hua hai ya normal tab/filter navigation?
+    const forceReload = previousReloadKey.current !== reloadKey;
+    previousReloadKey.current = reloadKey;
+
+    // Cache available hai aur manual Reload nahi hua, to API call skip karo.
+    const cachedData = announcementsCache.get(requestKey);
+
+    if (cachedData && !forceReload) {
+      setLoaded({ key: requestKey, data: cachedData });
+      return () => controller.abort();
+    }
+
     listAnnouncements(
       {
         stockId: stockId || undefined,
@@ -127,17 +147,21 @@ export default function AnnouncementsPage() {
     )
       .then((result) => {
         if (!controller.signal.aborted) {
+          // Fresh API response ko cache me save karo.
+          announcementsCache.set(requestKey, result);
           setLoaded({ key: requestKey, data: result });
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setLoaded({ key: requestKey, data: null });
+          // Refresh fail ho to purana cached data available ho to use dikhao.
+          const fallbackData = announcementsCache.get(requestKey) ?? null;
+          setLoaded({ key: requestKey, data: fallbackData });
         }
       });
 
     return () => controller.abort();
-  }, [stockId, exchange, category, page, requestKey]);
+  }, [stockId, exchange, category, page, requestKey, reloadKey]);
 
   const resetPage = () => {
     setPage(1);
