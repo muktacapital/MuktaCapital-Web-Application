@@ -48,7 +48,7 @@ export function PaperOrdersPage() {
         setLiveAccounts(await listBrokerAccounts());
       }
     } catch {
-      toast.error('Paper trading data load nahi hua.');
+      toast.error('Paper trading is not loaded.');
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ export function PaperOrdersPage() {
       <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
         <header><h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Orders</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Live broker mode</p></header>
         <section className={`${card} space-y-3`}>
-          {activeAccounts.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">Paper Trading OFF hai. Live orders dekhne ke liye pehle broker connect karein.</p> : <>
+          {activeAccounts.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">Paper trading is off. Please connect a broker first to view live orders.</p> : <>
             <p className="font-medium text-slate-800 dark:text-slate-200">Connected broker{activeAccounts.length > 1 ? 's' : ''}</p>
             <div className="flex flex-wrap gap-2">{activeAccounts.map((account) => <span key={account.id} className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">{account.brokerName}{account.label ? ` · ${account.label}` : ''}</span>)}</div>
             <p className="text-sm text-amber-700 dark:text-amber-300">Live order history endpoint abhi backend mein available nahi hai.</p>
@@ -193,7 +193,7 @@ export function PaperPortfolioPage() {
       <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
         <header><h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Portfolio</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Live broker mode</p></header>
         <section className={`${card} space-y-3`}>
-          {activeAccounts.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">Paper Trading OFF hai. Live portfolio dekhne ke liye pehle broker connect karein.</p> : <>
+          {activeAccounts.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">Paper trading is off. Please connect your broker first to view your live portfolio.</p> : <>
             <p className="font-medium text-slate-800 dark:text-slate-200">Connected broker{activeAccounts.length > 1 ? 's' : ''}</p>
             <div className="flex flex-wrap gap-2">{activeAccounts.map((account) => <span key={account.id} className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">{account.brokerName}{account.label ? ` · ${account.label}` : ''}</span>)}</div>
             <p className="text-sm text-amber-700 dark:text-amber-300">The live portfolio endpoint is not yet available in the backend.</p>
