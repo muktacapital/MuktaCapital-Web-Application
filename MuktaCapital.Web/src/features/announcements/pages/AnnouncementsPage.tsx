@@ -1,41 +1,16 @@
-
-import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FileText,
-  Headphones,
-  Newspaper,
-  Presentation,
-  RefreshCw,
-  Video,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, Headphones, Newspaper, Presentation,
+  RefreshCw, Video,} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  ANNOUNCEMENT_CATEGORIES,
-  listAnnouncements,
-  listStocks,
-  shareConcallToYouTube,
-  type Announcement,
-  type AnnouncementCategory,
-  type AnnouncementConcallDocument,
-  type Exchange,
-  type PagedResult,
-  type StockOption,
+import { ANNOUNCEMENT_CATEGORIES, connectYouTube, listAnnouncements, listStocks,
+  shareConcallToYouTube,type Announcement,type AnnouncementCategory,type AnnouncementConcallDocument,
+  type Exchange,type PagedResult,type StockOption,
 } from '../api/announcementsApi';
 import { formatDateTime } from '../../../lib/format';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  Select,
-} from '../../../design-system';
+import {Badge,Button,EmptyState,ErrorState,LoadingState,Select,} from '../../../design-system';
+import toast from 'react-hot-toast';
 
 const PAGE_SIZE = 15;
-
 // Component remount hone par bhi cache preserve rahega.
 // Cache key me stock, exchange, category aur page include hain.
 const announcementsCache = new Map<string, PagedResult<Announcement>>();
@@ -58,11 +33,11 @@ const FILTERS: {
   label: string;
   path: string;
 }[] = [
-    { value: '', label: 'All updates', path: 'news' },
-    { value: 'Concall', label: 'Concalls', path: 'concall' },
-    { value: 'AnnualReport', label: 'Annual reports', path: 'annual-report' },
-    { value: 'CreditRating', label: 'Credit ratings', path: 'credit-rating' },
-  ];
+  { value: '', label: 'All updates', path: 'news' },
+  { value: 'Concall', label: 'Concalls', path: 'concall' },
+  { value: 'AnnualReport', label: 'Annual reports', path: 'annual-report' },
+  { value: 'CreditRating', label: 'Credit ratings', path: 'credit-rating' },
+];
 
 const safeUrl = (url: string | null | undefined): string | null => {
   if (!url) return null;
@@ -93,6 +68,8 @@ interface Loaded {
 }
 
 export default function AnnouncementsPage() {
+  // TODO: apne login user ke role se lagao. Test ke liye true karo.
+  const isAdmin: boolean = false;
   const navigate = useNavigate();
   const routerLocation = useLocation();
 
@@ -225,6 +202,14 @@ export default function AnnouncementsPage() {
     setOpenId((current) => (current === item.id ? null : item.id));
   };
 
+  const handleConnectYouTube = async () => {
+    try {
+      await connectYouTube();
+    } catch {
+      toast.error('YouTube could not connect.');
+    }
+  };
+
   // Share Concall REC recording to YouTube
   const handleShareToYouTube = async (
     item: Announcement,
@@ -257,14 +242,13 @@ export default function AnnouncementsPage() {
         description: `${item.stockName} - Concall recording uploaded from MuktaCapital.`,
       });
 
-      if (
-        typeof youtubeUrl !== 'string' ||
-        !youtubeUrl.trim() ||
-        !safeUrl(youtubeUrl)
-      ) {
-        throw new Error(
-          'YouTube upload completed but a valid video URL was not returned.',
-        );
+      if (!safeUrl(youtubeUrl)) {
+        setUploadErrors((prev) => ({
+          ...prev,
+          [document.id]:
+            'Video URL nahi mila. YouTube Studio check karo, dobara upload mat karo.',
+        }));
+        return;
       }
 
       // Successful upload ka YouTube URL state mein save karo.
@@ -272,27 +256,19 @@ export default function AnnouncementsPage() {
         ...prev,
         [document.id]: youtubeUrl,
       }));
-
-      setUploadErrors((prev) => ({
-        ...prev,
-        [document.id]: '',
-      }));
     } catch (error: unknown) {
-      const apiError = error as {
-        response?: {
-          data?: {
-            error?: string;
-            message?: string;
-          };
-        };
-        message?: string;
-      };
+      const apiData = (
+        error as {
+          response?: { data?: { code?: string; message?: string } };
+        }
+      ).response?.data;
 
       const message =
-        apiError.response?.data?.error ||
-        apiError.response?.data?.message ||
-        apiError.message ||
-        'YouTube upload failed. Please try again.';
+        apiData?.code === 'YOUTUBE_RECONNECT'
+          ? isAdmin
+            ? 'YouTube expire ho gaya. Upar "Connect YouTube" dabao.'
+            : 'YouTube connection expire ho gaya hai. Admin se contact karo.'
+          : apiData?.message ?? 'Upload fail ho gaya. Thodi der baad try karo.';
 
       setUploadErrors((prev) => ({
         ...prev,
@@ -321,15 +297,29 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        <Button
-          id="btnReloadAnnouncements"
-          variant="outline"
-          type="button"
-          onClick={() => setReloadKey((value) => value + 1)}
-        >
-          <RefreshCw size={20} aria-hidden="true" />
-          Reload
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {isAdmin && (
+            <Button
+              id="btnConnectYouTube"
+              variant="outline"
+              type="button"
+              onClick={handleConnectYouTube}
+            >
+              <Video size={20} aria-hidden="true" />
+              Connect YouTube
+            </Button>
+          )}
+
+          <Button
+            id="btnReloadAnnouncements"
+            variant="outline"
+            type="button"
+            onClick={() => setReloadKey((value) => value + 1)}
+          >
+            <RefreshCw size={20} aria-hidden="true" />
+            Reload
+          </Button>
+        </div>
       </div>
 
       {/* Category buttons; clicking changes the URL */}
@@ -340,10 +330,11 @@ export default function AnnouncementsPage() {
             type="button"
             aria-pressed={category === filter.value}
             onClick={() => handleCategoryChange(filter.value)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${category === filter.value
-              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
-              : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
-              }`}
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              category === filter.value
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-slate-100'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+            }`}
           >
             {filter.label}
           </button>
@@ -445,10 +436,10 @@ export default function AnnouncementsPage() {
                     <Badge
                       tone={
                         item.category === 'Dividend' ||
-                          item.category === 'Bonus'
+                        item.category === 'Bonus'
                           ? 'success'
                           : item.category === 'Listing' ||
-                            item.category === 'Concall'
+                              item.category === 'Concall'
                             ? 'warning'
                             : 'neutral'
                       }
@@ -554,7 +545,8 @@ export default function AnnouncementsPage() {
                               <Icon className="size-4" aria-hidden="true" />
                               {resource.label}
                             </a>
-                            {/* Share to YouTube - Always Visible */}
+
+                            {/* Share to YouTube */}
                             {resource.type === 'Recording' && (
                               <>
                                 {uploadedUrl ? (
@@ -581,6 +573,7 @@ export default function AnnouncementsPage() {
                                     {isUploading ? 'Uploading...' : 'Share to YouTube'}
                                   </button>
                                 )}
+
                                 {uploadError && (
                                   <span
                                     role="alert"
@@ -614,10 +607,7 @@ export default function AnnouncementsPage() {
                             title={document.title}
                             className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                           >
-                            <ExternalLink
-                              className="size-4"
-                              aria-hidden="true"
-                            />
+                            <ExternalLink className="size-4" aria-hidden="true" />
                             Filing
                           </a>
                         ) : null;
@@ -682,10 +672,7 @@ export default function AnnouncementsPage() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                           >
-                            <ExternalLink
-                              className="size-4"
-                              aria-hidden="true"
-                            />
+                            <ExternalLink className="size-4" aria-hidden="true" />
                             Open source
                           </a>
                         )}

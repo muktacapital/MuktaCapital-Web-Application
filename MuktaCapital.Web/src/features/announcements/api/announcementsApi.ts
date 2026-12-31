@@ -1,4 +1,3 @@
-
 import api from '../../../api/axiosClient';
 
 // ==================== Announcement Types ====================
@@ -128,9 +127,7 @@ interface AnnouncementDto
   type: string | number;
 }
 
-const toCategory = (
-  value: string | number,
-): AnnouncementCategory => {
+const toCategory = (value: string | number): AnnouncementCategory => {
   if (typeof value === 'number') {
     return ANNOUNCEMENT_CATEGORIES[value] ?? 'Other';
   }
@@ -142,9 +139,7 @@ const toCategory = (
   );
 };
 
-const toType = (
-  value: string | number,
-): AnnouncementType => {
+const toType = (value: string | number): AnnouncementType => {
   if (typeof value === 'number') {
     return ANNOUNCEMENT_TYPES[value] ?? 'NSE';
   }
@@ -215,36 +210,34 @@ export interface YouTubeShareRequest {
 
 // ==================== YouTube APIs ====================
 
-// Google OAuth Connect
-export const connectYouTube = (): void => {
-  const baseUrl = api.defaults.baseURL || window.location.origin;
+// Backend string ya { data / value / result } dono bhej sakta hai.
+const toVideoUrl = (body: any): string =>
+  typeof body === 'string'
+    ? body
+    : body?.data ?? body?.value ?? body?.result ?? '';
 
-  const connectUrl = new URL(
+// Google OAuth Connect (sirf admin)
+export const connectYouTube = async (): Promise<void> => {
+  const response = await api.get<{ authorizationUrl: string }>(
     '/api/YouTube/connect',
-    baseUrl,
-  ).toString();
+  );
 
-  window.location.assign(connectUrl);
+  window.location.assign(response.data.authorizationUrl);
 };
 
 // Upload Video to YouTube
-export const uploadYouTubeVideo = async (
-  request: YouTubeUploadRequest,
-  signal?: AbortSignal,
-): Promise<string> => {
+export const uploadYouTubeVideo = async ( request: YouTubeUploadRequest,signal?: AbortSignal,): Promise<string> => {
   const formData = new FormData();
-
   formData.append('file', request.file);
   formData.append('title', request.title);
   formData.append('description', request.description);
 
-  const response = await api.post<string>(
-    '/api/YouTube/upload',
-    formData,
-    { signal },
-  );
+  const response = await api.post('/api/YouTube/upload', formData, {
+    signal,
+    timeout: 0,
+  });
 
-  return response.data;
+  return toVideoUrl(response.data);
 };
 
 // Share Concall REC Recording to YouTube
@@ -252,11 +245,10 @@ export const shareConcallToYouTube = async (
   request: YouTubeShareRequest,
   signal?: AbortSignal,
 ): Promise<string> => {
-  const response = await api.post<string>(
-    '/api/YouTube/share-concall',
-    request,
-    { signal },
-  );
+  const response = await api.post('/api/YouTube/share-concall', request, {
+    signal,
+    timeout: 0, // conversion mein kai minute lag sakte hain
+  });
 
-  return response.data;
+  return toVideoUrl(response.data);
 };
